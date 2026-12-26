@@ -6,6 +6,7 @@ import {spawn} from "node:child_process";
 import {once} from "node:events";
 import {guests, site, worlds} from "./layout.mjs";
 import {groups, hiddenGroups, pages, validateLlmsSite} from "./docs.mjs";
+import {defaultBasisCacheDir} from "../engine/assets/basis.mjs";
 
 const base = site;
 const output = "out/site/";
@@ -54,6 +55,29 @@ test("the start guide links the game API and search finds its frame and compatib
   const links = new Set(JSON.parse(readFileSync(output+"search.json", "utf8")).map(entry => entry[2]));
   for (const anchor of ["what-happens-every-frame", "which-features-work-together"])
     assert.ok(links.has("docs/game-api/#" + anchor), anchor);
+});
+
+test("Studio can pack a dropped model from the published folder", async () => {
+  const {packGlb} = await import("../out/site/studio/pack-glb.mjs");
+  const glb = readFileSync("examples/starter/template/levels/yard.glb");
+  const {bytes, stats} = await packGlb(glb.buffer.slice(glb.byteOffset, glb.byteOffset+glb.byteLength), {camera:true});
+  assert.equal(Buffer.from(bytes).toString("ascii",0,8), "SCENE002");
+  assert.ok(stats.triangles > 0 && stats.materials > 0);
+});
+
+test("Studio keeps the optional KTX2 decoder and both licence texts together", () => {
+  const files = {
+    "basis_transcoder.js": "out/viewer-web/player/basis_transcoder.js",
+    "basis_transcoder.wasm": "out/viewer-web/player/basis_transcoder.wasm",
+    "licenses/basis-universal-license.txt": defaultBasisCacheDir()+"/LICENSE",
+    "licenses/zstd-license.txt": "packaging/web/zstd-license.txt",
+  };
+  const available = existsSync(files["basis_transcoder.js"]) && existsSync(files["basis_transcoder.wasm"]);
+  for (const [file,source] of Object.entries(files)) {
+    const staged = output+"studio/"+file;
+    assert.equal(existsSync(staged), available, file);
+    if (available) assert.ok(readFileSync(staged).equals(readFileSync(source)), file);
+  }
 });
 
 test("drawing guides are searchable and the viewer ships all its modules", () => {

@@ -13,10 +13,16 @@ make docs PORT=8080
 
 Open [localhost](http://127.0.0.1:8080/). Stop with Ctrl+C. The first build fetches GLM and the public alpha viewer. It verifies the ZIP by SHA-256 before extraction. A local copy at `out/raysynapse-0.1.0-alpha.11-web.zip` is verified the same way.
 
+Open [Studio](http://127.0.0.1:8080/studio/) and drop [the starter yard](../examples/starter/template/levels/yard.glb) to check local model import. After changing the viewer modules, run `make viewer-web`, then `node website/build.mjs` and `node --test website/site.test.mjs`.
+
+For GLBs with KTX2 textures, run `node engine/assets/basis.mjs --fetch` before `make site` so the viewer stages both decoder files. If you set `ENGINE_BASIS_CACHE_DIR` in CMake, point `RAYSYNAPSE_BASIS_DIR` at the same cache for the site build and tests to find the licence. Ordinary GLBs still work without the decoder.
+
 Without Make, run the underlying commands.
 
 ```sh
 node examples/night-line/build.mjs --out out/night-line
+emcmake cmake -S examples/model-viewer -B out/viewer-web -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build out/viewer-web --target model-viewer
 emcmake cmake -S examples/game -B out/game-web -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTATION_PACK:FILEPATH="$PWD/out/night-line/night-line.pack"
 cmake --build out/game-web
 emcmake cmake -S examples/orbit -B out/orbit-web -G Ninja -DCMAKE_BUILD_TYPE=Release
