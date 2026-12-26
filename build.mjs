@@ -1,9 +1,10 @@
 import {createHash} from "node:crypto";
-import {cpSync, copyFileSync, mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync} from "node:fs";
+import {cpSync, copyFileSync, mkdirSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {home} from "./home.mjs";
 import {docs} from "./docs.mjs";
 import {brand, foot, guests, head, repo, version, worlds, site} from "./layout.mjs";
+import {defaultBasisCacheDir} from "../engine/assets/basis.mjs";
 import {writeNotices} from "../examples/starter/package.mjs";
 import viewer from "./viewer.json" with {type: "json"};
 
@@ -24,7 +25,7 @@ copyFileSync("LICENSE",output+"/license.txt");
 // Only ship player files. Never copy a build tree, a review or a local cache.
 // Preserve the verified release under /viewer/. Studio follows the current source.
 for (const [name,route,modules] of [["viewer","studio",["camera.mjs","glb-camera.mjs","import-report.mjs","model-report.mjs","pack-glb.mjs",
-                                                      "quality.mjs","studio.mjs","styles.css","viewer-ui.mjs"]],
+                                                      "lobes.mjs","tool-revision.mjs","quality.mjs","studio.mjs","styles.css","viewer-ui.mjs"]],
                                   ["game","night-shift",["game.mjs","input.mjs","station.mjs"]],
                                   ["orbit","tidal-relay",["orbit.mjs"]]]) {
   const src="out/"+name+"-web/player/", dest=output+"/"+route+"/";
@@ -35,6 +36,20 @@ for (const [name,route,modules] of [["viewer","studio",["camera.mjs","glb-camera
   writeFileSync(dest+"index.html",html.replace("</head>",
     `<meta property="og:image" content="${site}media/share.jpg">
 </head>`));
+}
+// The KTX2 importer needs both decoder files. Clear stale copies on a rebuild without them.
+const player = "out/viewer-web/player/";
+const decoder = ["basis_transcoder.js", "basis_transcoder.wasm"];
+const hasDecoder = decoder.every(file => existsSync(player+file));
+if (hasDecoder) mkdirSync(output+"/studio/licenses", {recursive:true});
+for (const [file,source] of [
+  ...decoder.map(file => [file, player+file]),
+  ["licenses/basis-universal-license.txt", defaultBasisCacheDir()+"/LICENSE"],
+  ["licenses/zstd-license.txt", "packaging/web/zstd-license.txt"]
+]) {
+  const dest = output+"/studio/"+file;
+  if (hasDecoder) copyFileSync(source,dest);
+  else rmSync(dest, {force:true});
 }
 // The starter exactly as ./dev new copies it, hosted under a path like any shared game.
 mkdirSync(output+"/starter",{recursive:true});
