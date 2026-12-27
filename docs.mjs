@@ -162,6 +162,7 @@ const sources = [
   ["Examples", "Games", "station-finishes", "Dress the station", "examples/game/surfaces.md", "The station's materials."],
   ["Examples", "Games", "orbit", "Tidal Relay source", "examples/orbit/README.md", "A top-down arcade game."],
   ["Examples", "Games", "district", "District", "examples/district/README.md", "Many features working together in one level."],
+  ["Examples", "Games", "first-words", "First Words", "examples/first-words/README.md", "A woman walks up, looks at you, smiles and speaks."],
   ["Examples", "Games", "sound-walk", "Sound Walk", "examples/sound-walk/README.md", "A yard to listen to: places, echo, walls and music."],
   ["Examples", "Games", "toy-town", "Toy Town", "examples/toy-town/README.md", "Two hundred wooden people on errands. Get in their way."],
   ["Examples", "Games", "physics-yard", "Physics Yard", "examples/physics-yard/README.md", "A yard to break: walk, swim, drive, fall and wind time back."],
