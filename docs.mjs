@@ -47,6 +47,7 @@ const sources = [
   ["Features", "Image", "cutaways", "See under roofs", "docs/cutaways.md", "A soft hole keeps a character in sight below a roof."],
   ["Features", "Image", "hdr-display", "HDR screens", "docs/hdr-display.md", "Brighter highlights on screens that can show them."],
   ["Features", "Image", "lighting-motion", "Stable detail in motion", "docs/lighting-motion.md", "Keep thin detail and small lights steady while the camera moves."],
+  ["Features", "Image", "upscaling", "Upscaling", "docs/upscaling.md", "Draw a smaller scene and see which technique rebuilds it."],
   ["Features", "Image", "optics", "Camera settings", "docs/optics.md", "Lens, exposure and clean edges for a studio camera."],
   ["Features", "Image", "game-optics", "Focus and motion blur", "docs/game-optics.md", "Depth of field and blur for a game camera."],
   ["Features", "Image", "cameras", "Cameras and projection", "docs/cameras.md", "Perspective, orthographic and screen-to-world maths."],
@@ -140,7 +141,7 @@ const sources = [
   ["Reference", "", "recipes", "Recipes", "docs/recipes/index.md", "Short tasks with code that compiles."],
   ["Reference", "", "errors", "Error codes", "docs/errors.md", "Every error the tools report, with its fix."],
   ["Reference", "", "dev", "Commands", "docs/dev.md", "What ./dev can do."],
-  ...["animation","assets","cameras","characters","debug","device","gameplay","host","input","lights","navigation","physics","pipeline","render","save","sound","stage","text","volumes"].map(name =>
+  ...["animation","assets","cameras","characters","debug","device","gameplay","host","input","lights","navigation","physics","pipeline","render","save","sound","stage","text","upscaling","volumes"].map(name =>
     ["Reference", "API by module", "api-" + name, name[0].toUpperCase() + name.slice(1) + " API", "docs/api/" + name + ".md",
      (/^#\s+(.+)$/m.exec(readFileSync("docs/api/" + name + ".md", "utf8"))?.[1].trim() ?? name) + "."]),
   ["Reference", "How each module works", "render", "Frame and scene", "engine/render/README.md", "The render core: turn a scene and a camera into draws."],
@@ -209,6 +210,7 @@ const sources = [
   ["Engineering record", "", "shadows", "Shadows plan", "docs/engineering/shadows.md", ""],
   ["Engineering record", "", "phase-review", "Phase 1 and 2 review", "docs/engineering/phase-review.md", ""],
   ["Engineering record", "", "temporal-quality", "Temporal detail and memory budgets", "docs/engineering/temporal-quality.md", ""],
+  ["Engineering record", "", "upscaling-record", "Upscaling notes", "docs/engineering/upscaling.md", "Supported scenes and checks still needed."],
   ["Engineering record", "", "temporal-plan", "Temporal reconstruction plan", "docs/engineering/temporal-plan.md", ""],
   ["Engineering record", "", "quality-plan", "Quality presets", "docs/engineering/quality-plan.md", ""],
   ["Engineering record", "", "finish-oracle", "Test colour and bloom", "docs/engineering/finish-oracle.md", ""],

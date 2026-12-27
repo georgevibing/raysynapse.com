@@ -5,7 +5,7 @@ import {home} from "./home.mjs";
 import {docs} from "./docs.mjs";
 import {brand, foot, guests, head, repo, version, worlds, site} from "./layout.mjs";
 import {defaultBasisCacheDir} from "../engine/assets/basis.mjs";
-import {writeNotices} from "../examples/starter/package.mjs";
+import {copyUpscalingShaders, writeNotices} from "../examples/starter/package.mjs";
 import viewer from "./viewer.json" with {type: "json"};
 
 const output = "out/site";
@@ -25,13 +25,14 @@ copyFileSync("LICENSE",output+"/license.txt");
 // Only ship player files. Never copy a build tree, a review or a local cache.
 // Preserve the verified release under /viewer/. Studio follows the current source.
 for (const [name,route,modules] of [["viewer","studio",["camera.mjs","glb-camera.mjs","import-report.mjs","model-report.mjs","pack-glb.mjs",
-                                                      "lobes.mjs","tool-revision.mjs","quality.mjs","studio.mjs","styles.css","viewer-ui.mjs"]],
+                                                      "lobes.mjs","tool-revision.mjs","quality.mjs","upscaling.mjs","studio.mjs","styles.css","viewer-ui.mjs"]],
                                   ["game","night-shift",["game.mjs","input.mjs","station.mjs"]],
                                   ["orbit","tidal-relay",["orbit.mjs"]]]) {
   const src="out/"+name+"-web/player/", dest=output+"/"+route+"/";
   mkdirSync(dest,{recursive:true});
   for (const file of [...modules,name+".js",name+".wasm",name+".data"])
     copyFileSync(src+file,dest+file);
+  copyUpscalingShaders(src,dest,{required:name==="viewer"});
   const html=readFileSync(src+"index.html","utf8");
   writeFileSync(dest+"index.html",html.replace("</head>",
     `<meta property="og:image" content="${site}media/share.jpg">
@@ -55,6 +56,7 @@ for (const [file,source] of [
 mkdirSync(output+"/starter",{recursive:true});
 for (const file of ["host.js","support.js","game.js","game.wasm","game.data"])
   copyFileSync("out/starter-web/player/"+file,output+"/starter/"+file);
+copyUpscalingShaders("out/starter-web/player",output+"/starter");
 writeFileSync(output+"/starter/index.html",readFileSync("out/starter-web/player/index.html","utf8").replace("</head>",
   `<meta property="og:image" content="${site}media/share.jpg">
 </head>`));
@@ -63,6 +65,7 @@ for (const game of ["district","sound-walk","physics-yard","toy-town","first-wor
   mkdirSync(output+"/"+game,{recursive:true});
   for (const file of ["host.js","support.js","game.js","game.wasm","game.data"])
     copyFileSync(`out/${game}-web/player/${file}`,`${output}/${game}/${file}`);
+  copyUpscalingShaders(`out/${game}-web/player`,`${output}/${game}`);
   writeFileSync(`${output}/${game}/index.html`,readFileSync(`out/${game}-web/player/index.html`,"utf8").replace("</head>",
     `<meta property="og:image" content="${site}media/share.jpg">
 </head>`));
