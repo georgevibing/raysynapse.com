@@ -1,12 +1,16 @@
 # Privacy
 
-This site does not track you.
+No cookies or ads. Analytics is off unless you choose to share a homepage visit.
 
-## What this site does
+## Optional homepage analytics
 
-- **No cookies.** The site sets none.
-- **No analytics and no ads.** Nothing counts your visits or follows you to another site.
-- **Nothing from other servers.** Fonts, scripts, pictures and video all load from this site. No page calls a third party.
+When the homepage offers **Allow analytics**, choosing it sends one page view to our self-hosted Umami service at `umami.coolify.georgekal.com`. We count clicks on command copy buttons, the starter guide and the project repository to see which links people use. A click does not tell us whether you installed anything.
+
+Choose **Stop analytics** in the same place to stop sending events. Leaving or reloading the page also resets your choice. This does not undo counts already sent. We hide the option when your browser signals Do Not Track or Global Privacy Control.
+
+We send the site ID, domain, homepage path and, for clicks, a fixed event name. We omit the referring page, query string, clipboard contents and account identifiers. The server receives your IP address and browser headers and may log requests. Umami can use this information to group visits and estimate location and device type. We do not save analytics cookies or identifiers in your browser.
+
+The guides, games and viewer do not send these events. Fonts, pictures, videos and scripts load from this site.
 
 ## What stays on your device
 

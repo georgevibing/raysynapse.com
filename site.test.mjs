@@ -304,7 +304,13 @@ test("the first screen offers npm first and C++ beside it, with logos and withou
   assert.match(css, /label:has\(:checked\)\)\+\.tab\{visibility:inherit/);
   assert.match(readFileSync("AGENTS.md","utf8"), /The first screen says how to install it/);
 });
-test("no page asks another server for anything and the privacy page says so", () => {
+test("optional analytics stays on the homepage and no page embeds remote resources", async () => {
+  const {home} = await import("./home.mjs");
+  assert.doesNotMatch(home(""), /analytics\.mjs/);
+  assert.throws(() => home("invalid"));
+  const enabled = home("11111111-2222-4333-8444-555555555555");
+  assert.match(enabled, /data-website="11111111-2222-4333-8444-555555555555"/);
+  assert.match(enabled, /Allow analytics/);
   const loads = [];
   for (const file of readdirSync(output,{recursive:true}).map(s => s.replaceAll("\\","/"))) {
     if (!/\.(?:html|css)$/.test(file)) continue;
@@ -317,7 +323,7 @@ test("no page asks another server for anything and the privacy page says so", ()
   }
   assert.deepEqual(loads, []);
   const privacy = readFileSync(output+"docs/privacy/index.html","utf8");
-  for (const promise of ["No cookies", "No analytics", "Nothing from other servers"]) assert.ok(privacy.includes(promise), promise);
+  for (const promise of ["No cookies", "Umami", "Allow analytics", "Stop analytics"]) assert.ok(privacy.includes(promise), promise);
   assert.match(readFileSync(output+"docs/fog/index.html","utf8"), /href="\.\.\/\.\.\/docs\/privacy\/"/);
 });
 // AGENTS.md, "One look".

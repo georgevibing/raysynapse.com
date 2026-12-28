@@ -196,7 +196,7 @@ const sources = [
   ["Project", "", "contributing", "Contributing", "CONTRIBUTING.md", "How to report a bug or send a change."],
   ["Project", "", "conduct", "Code of conduct", "CODE_OF_CONDUCT.md", "How we treat each other."],
   ["Project", "", "security", "Report a vulnerability", "SECURITY.md", "Tell us in private about a security problem."],
-  ["Project", "", "privacy", "Privacy", "website/guides/privacy.md", "This site does not track you."],
+  ["Project", "", "privacy", "Privacy", "website/guides/privacy.md", "How optional homepage analytics works and what stays on your device."],
   ["Project", "", "notices", "Credits and licences", "NOTICES.md", "The code, fonts and art this project uses."],
   ["Project", "", "records", "Engineering record", "website/guides/records.md", "Test logs, plans and reviews behind the guides."],
 

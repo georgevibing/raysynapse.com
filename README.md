@@ -1,6 +1,6 @@
 # RaySynapse site
 
-The [site](https://raysynapse.com/) includes [Night Shift](../examples/game/README.md), [Tidal Relay](../examples/orbit/README.md), three [world flights](../examples/worlds/README.md), a motion reel, the fire player, [Particle Lab](../examples/particle-lab/README.md), the [current Studio viewer](https://raysynapse.com/studio/), the pinned [alpha viewer](https://raysynapse.com/viewer/) and documentation generated from the repository. No analytics, account or running server is required on Pages.
+The [site](https://raysynapse.com/) includes [Night Shift](../examples/game/README.md), [Tidal Relay](../examples/orbit/README.md), three [world flights](../examples/worlds/README.md), a motion reel, the fire player, [Particle Lab](../examples/particle-lab/README.md), the [current Studio viewer](https://raysynapse.com/studio/), the pinned [alpha viewer](https://raysynapse.com/viewer/) and documentation generated from the repository. No account or running server is required on Pages. The public Pages variable `UMAMI_WEBSITE_ID` enables an optional homepage control. Leave it unset to omit the control. Only after opt-in on the production homepage should Umami receive a view and copy, starter or repository clicks. Stop or reload to switch it off.
 
 ## Develop locally
 

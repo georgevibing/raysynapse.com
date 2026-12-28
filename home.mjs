@@ -48,7 +48,8 @@ ${tabs('langs', 'language', installs.map(([language, mark, ways]) => [language, 
 // Each word of the headline rises from behind its own baseline when the page opens.
 const rise = words => words.map((word, i) => `<span class="w" style="--i:${i}"><span>${word}</span></span>`).join(" ");
 
-export function home() {
+export function home(website = process.env.UMAMI_WEBSITE_ID || '') {
+  if (website && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(website)) throw new Error('Invalid Umami website ID');
  const about = 'RaySynapse is an open-source C++ renderer for real-time 3D games. Write your game once. Ship it to Windows and to the browser with WebGPU. Made for AI agents.';
  const sizes = '(max-width: 580px) 100vw, (max-aspect-ratio: 1/1) 160vw, 100vw';
  return head('RaySynapse: open-source C++ renderer for real-time 3D games', './', 'home', about, {path: '', extra:
@@ -146,7 +147,7 @@ ${draws.map(([term,body,guide],i) => `<div data-reveal style="--i:${i}"><dt clas
 
 <section class="play" id="play" aria-labelledby="plays">
 <h2 id="plays" class="display" data-reveal>Play what it draws.</h2>
-<p class="lede" data-reveal>Each picture is a real frame. Open one in your browser.</p>
+<p class="lede" data-reveal>Open any real frame in your browser.</p>
 <div class="frames">
 ${plays.map(([href,src,alt,name,line,kind],i) => `<a href="${href}" data-reveal="wipe" style="--i:${i%2}"><img src="${src}" loading="lazy" width="1280" height="720" alt="${alt}"><span><strong class="display">${name}</strong>${line} <em>${kind}</em></span><i aria-hidden="true">${icon('play')}</i></a>`).join('')}
 </div>
@@ -159,10 +160,14 @@ ${plays.map(([href,src,alt,name,line,kind],i) => `<a href="${href}" data-reveal=
 <pre><code>${['./dev new ../my-game', 'cd ../my-game', './dev'].map((line, i) => `<span class="ln" style="--i:${i}">${line}</span>`).join('')}</code></pre>
 <button class="copy" type="button" aria-label="Copy the three commands">${icon('copy')}<span aria-live="polite">Copy</span></button>
 </div>
-<p data-reveal>Run them in a copy of the repository. You need Node 24, Git and a C++ compiler. It is a developer preview, so the API can still change.</p>
+<p data-reveal>Run in a cloned repository with Node 24, Git and a C++ compiler. Preview APIs may change.</p>
 <div class="actions" data-reveal><a class="btn go" href="docs/starter/">Follow the starter guide</a><a class="btn" href="${repo}">${icon('git')} GitHub</a><a class="more" href="${release}">Release v${version}</a></div>
 </section>
 </main>
+${website ? `<aside hidden id="usage" data-website="${website}" style="padding:1rem;text-align:center">
+Share homepage visits and clicks with self-hosted Umami.
+<a href="docs/privacy/">Privacy</a> <button type="button" class="btn">Allow analytics</button>
+</aside><script type="module" src="analytics.mjs"></script>` : ''}
 ${foot('./')}
 <dialog id="film" aria-label="RaySynapse showcase reel"><button class="circle close" aria-label="Close reel">${icon('close')}</button><video controls playsinline preload="none" aria-label="A desert gate opens onto a black hole that pulls in the sand. Daylight falls on a golden orrery in a flooded cathedral. A whale leaps beneath an aurora. Then three games: Night Shift, Tidal Relay and Meridian. Instrumental music and sound effects."></video></dialog>
 <dialog id="flight" aria-label="Explore a world">
