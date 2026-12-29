@@ -99,6 +99,7 @@ h2.display{font-size:clamp(34px,4.7vw,74px)}
 .js [data-reveal=wipe]:after{content:"";position:absolute;z-index:6;inset:-1px -45%;background:var(--water);transform:skewX(-16deg);pointer-events:none}
 .js [data-reveal=wipe].seen:after{transform:skewX(-16deg) translateX(101%);transition:transform 1.25s var(--arrive) calc(var(--i,0)*130ms)}
 
+.screens .say p a{color:var(--chalk);text-decoration:underline;text-decoration-color:var(--ember);text-underline-offset:4px}
 .screens,.agents{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,84px);align-items:center}
 .compare{position:relative;margin-bottom:44px;min-width:0}
 .pair{aspect-ratio:16/9;border-radius:16px;isolation:isolate;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
