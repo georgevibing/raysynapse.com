@@ -132,7 +132,7 @@ const sources = [
   ["Features", "Game kit", "frame-stats", "Frame statistics", "docs/frame-stats.md", "Count draws and triangles, and cap the frame rate."],
   ["Features", "Game kit", "debug-draw", "Shapes and words in the world", "docs/debug-draw.md", "See what your game thinks: colliders, ways, ranges and names."],
   ["Features", "Game kit", "draw-tools", "Debug lines and transparency", "docs/draw-tools.md", "Draw helpers and see-through surfaces."],
-  ["Features", "Game kit", "pipeline-cache", "Faster starts on Windows", "docs/pipeline-cache.md", "Cache compiled pipelines between runs."],
+  ["Features", "Game kit", "pipeline-cache", "Cache native pipelines", "docs/pipeline-cache.md", "Keep D3D12 and experimental Vulkan pipeline data between runs."],
 
   ["Reference", "", "api", "API reference", "docs/api/index.md", "Every public type and function, made from the headers."],
   ["Reference", "", "agent-json", "Command output", "docs/agent-json.md", "What each command answers in JSON, input scripts and state files."],
