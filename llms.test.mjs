@@ -17,6 +17,10 @@ test('site docs build writes valid llms.txt, llms-full.txt and plain Markdown co
   assert.deepEqual(validateLlmsSite(out), []);
   const llms = readFileSync(join(out, 'llms.txt'), 'utf8');
   assert(llms.startsWith('# RaySynapse\n'));
+  assert(llms.includes('experimental native Vulkan on Windows, Linux and Android'));
+  assert(llms.includes('(docs/vulkan/index.md)'));
+  const vulkan = readFileSync(join(out, 'docs/vulkan/index.md'), 'utf8');
+  assert(vulkan.includes('ENGINE_EXPERIMENTAL_VULKAN') && vulkan.includes('## Android'));
   assert(llms.includes('## API digest') && llms.includes('## Starter recipes') && llms.includes('## Guides') && llms.includes('## Optional'));
   assert(!/\bWebGL\b/i.test(llms), 'llms.txt must not mention WebGL');
 

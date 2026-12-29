@@ -401,9 +401,10 @@ test("search engines and assistants can find, read and describe every page", () 
   const description = /<meta name="description" content="([^"]+)"/.exec(home)[1];
   assert.ok(title.startsWith("RaySynapse") && title.length <= 60, title);
   assert.ok(description.startsWith("RaySynapse is an open-source C++ renderer") && description.length >= 110 && description.length <= 160, description);
-  // The page says in plain words what the thing is, and names both platforms.
+  // Keep the live comparison separate from the experimental native builds.
   assert.match(home, /<p>RaySynapse is an open-source C\+\+ renderer\./);
   for (const word of ["Direct3D 12", "WebGPU", "Windows", "browser", "agents"]) assert.ok(home.includes(word), word);
+  assert.ok(home.includes('<a href="docs/vulkan/">experimental native Vulkan on Windows, Linux and Android</a>'));
   assert.equal(home.match(/<h1[ >]/g).length, 1);
   assert.ok(home.includes('<link rel="canonical" href="'+site+'">'));
   assert.ok(home.includes('<meta property="og:url" content="'+site+'">'));
