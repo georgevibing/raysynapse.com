@@ -210,7 +210,7 @@ const sources = [
   ["Engineering record", "", "shadows", "Shadows plan", "docs/engineering/shadows.md", ""],
   ["Engineering record", "", "phase-review", "Phase 1 and 2 review", "docs/engineering/phase-review.md", ""],
   ["Engineering record", "", "temporal-quality", "Temporal detail and memory budgets", "docs/engineering/temporal-quality.md", ""],
-  ["Engineering record", "", "upscaling-record", "Upscaling notes", "docs/engineering/upscaling.md", "Supported scenes and checks still needed."],
+  ["Engineering record", "", "upscaling-record", "Upscaling notes", "docs/engineering/upscaling.md", "Supported scenes, Windows runtime locks and checks still needed."],
   ["Engineering record", "", "temporal-plan", "Temporal reconstruction plan", "docs/engineering/temporal-plan.md", ""],
   ["Engineering record", "", "quality-plan", "Quality presets", "docs/engineering/quality-plan.md", ""],
   ["Engineering record", "", "finish-oracle", "Test colour and bloom", "docs/engineering/finish-oracle.md", ""],
