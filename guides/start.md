@@ -6,9 +6,11 @@ RaySynapse is an open-source C++23 renderer for real-time 3D games. You write th
 |---|---|
 | ![Windows player at the observatory](../../examples/meridian/windows.png) | ![Browser player at the observatory](../../examples/meridian/web.png) |
 
+Already have a native C++ project? Use the [CMake SDK](../../docs/distribution.md#direct-cmake-and-fetchcontent) without Node.js. [Prepare a frame on the CPU](../../docs/build.md#integrate-with-cmake) or [draw a triangle on the GPU](../../examples/installed/README.md) with the stock shaders.
+
 ## Make a game
 
-You need [Node.js 24](https://nodejs.org) and Git. For Windows add Visual Studio 2022 or newer with *Desktop development with C++*. For the browser add [the web tools](../../examples/starter/README.md#what-you-need) and desktop Chromium.
+The game starter uses [Node.js 24](https://nodejs.org) and Git. For Windows add Visual Studio 2022 or newer with *Desktop development with C++*. For the browser add [the web tools](../../examples/starter/README.md#what-you-need) and desktop Chromium.
 
 ```sh
 git clone https://github.com/georgevibing/raysynapse.git

@@ -160,7 +160,7 @@ ${plays.map(([href,src,alt,name,line,kind],i) => `<a href="${href}" data-reveal=
 <pre><code>${['./dev new ../my-game', 'cd ../my-game', './dev'].map((line, i) => `<span class="ln" style="--i:${i}">${line}</span>`).join('')}</code></pre>
 <button class="copy" type="button" aria-label="Copy the three commands">${icon('copy')}<span aria-live="polite">Copy</span></button>
 </div>
-<p data-reveal>Run in a cloned repository with Node 24, Git and a C++ compiler. Preview APIs may change.</p>
+<p data-reveal>Run the starter in your clone with Node 24, Git and C++23.<br>The <a class="more" href="docs/distribution/#direct-cmake-and-fetchcontent">native CMake SDK</a> works without Node. APIs may change.</p>
 <div class="actions" data-reveal><a class="btn go" href="docs/starter/">Follow the starter guide</a><a class="btn" href="${repo}">${icon('git')} GitHub</a><a class="more" href="${release}">Release v${version}</a></div>
 </section>
 </main>

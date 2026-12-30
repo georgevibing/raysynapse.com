@@ -284,6 +284,13 @@ test("the landing page stays short with or without the analytics prompt", async 
   checkLandingLength(home("11111111-2222-4333-8444-555555555555"));
 });
 
+test("the starter prerequisites are separate from the native CMake path", async () => {
+  const {home} = await import("./home.mjs");
+  const start = home("").split('<section class="start"')[1].split("</section>")[0];
+  assert.match(start, /starter[^.]*Node 24[^.]*Git/i);
+  assert.match(start, /href="docs\/distribution\/[^"]*"[^>]*>[^<]*CMake[^<]*<\/a>[^.]*without Node/i);
+});
+
 // AGENTS.md, "The site keeps one look and tracks nobody".
 test("the landing page keeps its sections in order, stays short and links privacy", () => {
   const home = readFileSync(output+"index.html","utf8");
