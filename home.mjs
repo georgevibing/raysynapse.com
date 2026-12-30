@@ -50,7 +50,7 @@ const rise = words => words.map((word, i) => `<span class="w" style="--i:${i}"><
 
 export function home(website = process.env.UMAMI_WEBSITE_ID || '') {
   if (website && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(website)) throw new Error('Invalid Umami website ID');
- const about = 'RaySynapse is an open-source C++ renderer for real-time 3D games. Ship to Windows and WebGPU browsers. Try experimental Vulkan on Linux and Android.';
+ const about = 'RaySynapse is an open-source C++ renderer for real-time 3D games. Ship to Windows and WebGPU browsers, with native Vulkan on Windows, Linux and Android.';
  const sizes = '(max-width: 580px) 100vw, (max-aspect-ratio: 1/1) 160vw, 100vw';
  return head('RaySynapse: open-source C++ renderer for real-time 3D games', './', 'home', about, {path: '', extra:
   `<link rel="preload" as="image" href="media/choir.webp" imagesrcset="media/choir-small.webp 960w, media/choir.webp 1920w" imagesizes="${sizes}" fetchpriority="high">
@@ -58,13 +58,13 @@ export function home(website = process.env.UMAMI_WEBSITE_ID || '') {
 ` + data([
   {'@type': 'WebSite', '@id': site + '#site', name: 'RaySynapse', url: site, description: about, inLanguage: 'en'},
   {'@type': 'SoftwareSourceCode', '@id': site + '#code', name: 'RaySynapse', description: about, url: site, codeRepository: repo,
-   programmingLanguage: ['C++23', 'Slang'], runtimePlatform: ['Windows (Direct3D 12)', 'Web browsers (WebGPU)', 'Windows, Linux and Android (experimental Vulkan)'], license: 'https://opensource.org/license/mit',
+   programmingLanguage: ['C++23', 'Slang'], runtimePlatform: ['Windows (Direct3D 12)', 'Web browsers (WebGPU)', 'Windows, Linux and Android (Vulkan)'], license: 'https://opensource.org/license/mit',
    version, image: site + 'media/share.jpg', keywords: 'renderer, real-time 3D, game rendering, C++23, WebGPU, Direct3D 12, Vulkan, Slang, glTF, AI agents'},
   {'@type': 'SoftwareApplication', '@id': site + '#app', name: 'RaySynapse', applicationCategory: 'DeveloperApplication', applicationSubCategory: '3D game renderer',
-   operatingSystem: 'Windows, Web, Linux (experimental), Android (experimental)', softwareVersion: version, url: site, downloadUrl: release, softwareHelp: site + 'docs/', isAccessibleForFree: true,
+   operatingSystem: 'Windows, Web, Linux, Android', softwareVersion: version, url: site, downloadUrl: release, softwareHelp: site + 'docs/', isAccessibleForFree: true,
    offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'}, license: 'https://opensource.org/license/mit', screenshot: site + 'media/share.jpg',
    featureList: ['Sun shadows, many lights, fog, reflections and indirect light', 'Automatic exposure, HDR output and bloom', 'Metal, glass, cloth and skin materials with custom Slang shaders',
-    'Skeletal animation, blending and foot placement', 'Levels from Blender, terrain, streaming and particles', 'One C++ game for Windows Direct3D 12 and browser WebGPU', 'JSON tool output, error codes and llms.txt for AI agents']}
+    'Skeletal animation, blending and foot placement', 'Levels from Blender, terrain, streaming and particles', 'One C++ game for Windows Direct3D 12, browser WebGPU and native Vulkan', 'JSON tool output, error codes and llms.txt for AI agents']}
  ])}) + `
 <header class="top">${brand('./')}
 <nav id="links" aria-label="Site"><a href="docs/">Guides</a><a href="#play">Examples</a><a href="docs/api/">API</a><a href="${repo}">GitHub</a></nav>
@@ -96,7 +96,7 @@ ${worlds.map(([id,name],i)=>`<button aria-label="Show ${name}" aria-pressed="${!
 
 <section class="screens" aria-labelledby="screens">
 <div class="say" data-reveal><h2 id="screens" class="display">One game. Two screens.</h2>
-<p>The same C++ and shaders run on Windows with Direct3D 12 and in a browser with WebGPU. Try <a href="docs/vulkan/">experimental native Vulkan on Windows, Linux and Android</a>.</p>
+<p>The same C++ and shaders run on Windows with Direct3D 12 and in a browser with WebGPU. Select <a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>. Check <a href="docs/devices/#where-it-runs">device coverage</a>.</p>
 <a class="more" href="docs/observatory/">See how Meridian is built</a></div>
 <figure class="compare" style="--cut:50%">
 <div class="pair" data-reveal="wipe"><img src="media/meridian-d3d12.png" width="1280" height="720" loading="lazy" alt="A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows">

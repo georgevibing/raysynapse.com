@@ -401,10 +401,12 @@ test("search engines and assistants can find, read and describe every page", () 
   const description = /<meta name="description" content="([^"]+)"/.exec(home)[1];
   assert.ok(title.startsWith("RaySynapse") && title.length <= 60, title);
   assert.ok(description.startsWith("RaySynapse is an open-source C++ renderer") && description.length >= 110 && description.length <= 160, description);
-  // Keep the live comparison separate from the experimental native builds.
+  // Keep the live comparison separate from the selectable native Vulkan builds.
   assert.match(home, /<p>RaySynapse is an open-source C\+\+ renderer\./);
-  for (const word of ["Direct3D 12", "WebGPU", "Windows", "browser", "agents"]) assert.ok(home.includes(word), word);
-  assert.ok(home.includes('<a href="docs/vulkan/">experimental native Vulkan on Windows, Linux and Android</a>'));
+  for (const word of ["Direct3D 12", "WebGPU", "Vulkan", "Windows", "Linux", "Android", "browser", "agents"]) assert.ok(home.includes(word), word);
+  assert.ok(home.includes('<a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>'));
+  assert.ok(home.includes('<a href="docs/devices/#where-it-runs">device coverage</a>'));
+  assert.doesNotMatch(home, /experimental[^<]{0,25}Vulkan|Vulkan[^<]{0,25}experimental/i);
   assert.equal(home.match(/<h1[ >]/g).length, 1);
   assert.ok(home.includes('<link rel="canonical" href="'+site+'">'));
   assert.ok(home.includes('<meta property="og:url" content="'+site+'">'));
@@ -416,6 +418,8 @@ test("search engines and assistants can find, read and describe every page", () 
   assert.equal(types.get("SoftwareSourceCode").version, version);
   assert.equal(types.get("SoftwareApplication").softwareVersion, version);
   assert.equal(types.get("SoftwareSourceCode").codeRepository, "https://github.com/georgevibing/raysynapse");
+  assert.deepEqual(types.get("SoftwareSourceCode").runtimePlatform, ["Windows (Direct3D 12)", "Web browsers (WebGPU)", "Windows, Linux and Android (Vulkan)"]);
+  assert.equal(types.get("SoftwareApplication").operatingSystem, "Windows, Web, Linux, Android");
   // Every picture is described or marked as decoration, and reserves its space.
   for (const [image] of home.matchAll(/<img\b[^>]*>/g)) {
     assert.match(image, /\balt="/, image);

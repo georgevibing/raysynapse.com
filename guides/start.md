@@ -1,6 +1,6 @@
 # Get started
 
-RaySynapse is an open-source C++23 renderer for real-time 3D games. You write the game. It draws each frame, on Windows with Direct3D 12 and in the browser with WebGPU, from the same code and the same shaders.
+RaySynapse is an open-source C++23 renderer for real-time 3D games. You write the game. It draws each frame on Windows with Direct3D 12 and in the browser with WebGPU from the same code and shaders, and supports selectable native Vulkan on Windows, Linux and Android.
 
 | Meridian on Windows | Meridian in a browser |
 |---|---|
@@ -30,6 +30,7 @@ The new game has an animated character, sun shadows, text, input from keyboard, 
 | Make a browser game in TypeScript | [Use it from TypeScript](../../docs/typescript.md) |
 | Let an agent build it | [Build with an AI agent](../../docs/agents.md) |
 | Add the renderer to your own engine | [Install with vcpkg or Conan](../../docs/distribution.md), then [choose a rendering path](../../docs/game-api.md) |
+| Build with native Vulkan | [Vulkan](../../examples/vulkan/README.md) and [device coverage](../../docs/devices.md#where-it-runs) |
 | See what it can draw | [All features](../../docs/features.md) and the [examples](../../docs/examples.md) |
 | Check it suits your project | [Is it right for your game?](../../docs/fit.md) |
 | Look up a function | [API reference](../../docs/api/index.md) |
