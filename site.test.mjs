@@ -271,6 +271,19 @@ test("llms.txt, llms-full.txt and plain Markdown guide copies resolve cleanly", 
   assert.deepEqual(validateLlmsSite("out/site"), []);
 });
 
+function checkLandingLength(html) {
+  const page = html.slice(html.indexOf("<header"), html.indexOf("<dialog"));
+  const words = page.replace(/<script[\s\S]*?<\/script>|<svg[\s\S]*?<\/svg>|<pre[\s\S]*?<\/pre>/g," ")
+    .replace(/<[^>]+>/g," ").replace(/&[a-z#0-9]+;/g," ").split(/\s+/).filter(Boolean);
+  assert.ok(words.length <= 480, "The landing page has "+words.length+" words. Move detail into a guide.");
+}
+
+test("the landing page stays short with or without the analytics prompt", async () => {
+  const {home} = await import("./home.mjs");
+  checkLandingLength(home(""));
+  checkLandingLength(home("11111111-2222-4333-8444-555555555555"));
+});
+
 // AGENTS.md, "The site keeps one look and tracks nobody".
 test("the landing page keeps its sections in order, stays short and links privacy", () => {
   const home = readFileSync(output+"index.html","utf8");
@@ -279,9 +292,7 @@ test("the landing page keeps its sections in order, stays short and links privac
     .map(match => match[1].replace(/<[^>]+>/g,"").replace(/&#8209;/g,"-").replace(/&nbsp;/g," "));
   assert.deepEqual(headings.slice(0,6), ["A renderer for real-time 3D games.", "One game. Two screens.",
     "You keep the game. It draws the frame.", "Made for agents.", "Play what it draws.", "Three commands to a game you can play."]);
-  const words = page.replace(/<script[\s\S]*?<\/script>|<svg[\s\S]*?<\/svg>|<pre[\s\S]*?<\/pre>/g," ")
-    .replace(/<[^>]+>/g," ").replace(/&[a-z#0-9]+;/g," ").split(/\s+/).filter(Boolean);
-  assert.ok(words.length <= 480, "The landing page has "+words.length+" words. Move detail into a guide.");
+  checkLandingLength(home);
   assert.match(home, /href="(?:\.\/)?docs\/privacy\/"/);
   assert.match(home, /href="(?:\.\/)?docs\/agents\/"/);
   assert.match(home, /href="llms\.txt"/);
@@ -404,7 +415,7 @@ test("search engines and assistants can find, read and describe every page", () 
   // Keep the live comparison separate from the selectable native Vulkan builds.
   assert.match(home, /<p>RaySynapse is an open-source C\+\+ renderer\./);
   for (const word of ["Direct3D 12", "WebGPU", "Vulkan", "Windows", "Linux", "Android", "browser", "agents"]) assert.ok(home.includes(word), word);
-  assert.ok(home.includes('<a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>'));
+  assert.ok(home.includes('supports <a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>'));
   assert.ok(home.includes('<a href="docs/devices/#where-it-runs">device coverage</a>'));
   assert.doesNotMatch(home, /experimental[^<]{0,25}Vulkan|Vulkan[^<]{0,25}experimental/i);
   assert.equal(home.match(/<h1[ >]/g).length, 1);

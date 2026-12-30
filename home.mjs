@@ -78,7 +78,7 @@ ${worlds.map(([id,,alt],i) => `<img data-id="${id}" class="back ${i?'':'shown en
 </div></div>
 <div class="pitch">
 <h1 class="display">${rise(['A', 'renderer', 'for', 'real&#8209;time', '3D&nbsp;games.'])}</h1>
-<p>RaySynapse is an open-source C++ renderer. Write your game once. Ship it to Windows, and to a link anyone can open.</p>
+<p>RaySynapse is an open-source C++ renderer. Build for Windows, Linux and Android, or share your game with a link.</p>
 <div class="actions"><a class="btn go" href="docs/starter/">Make a game</a><a class="btn" href="docs/">Read the guides</a></div>
 ${install()}
 </div>
@@ -96,7 +96,7 @@ ${worlds.map(([id,name],i)=>`<button aria-label="Show ${name}" aria-pressed="${!
 
 <section class="screens" aria-labelledby="screens">
 <div class="say" data-reveal><h2 id="screens" class="display">One game. Two screens.</h2>
-<p>The same C++ and shaders run on Windows with Direct3D 12 and in a browser with WebGPU. Select <a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>. Check <a href="docs/devices/#where-it-runs">device coverage</a>.</p>
+<p>Windows defaults to Direct3D 12. Browsers use WebGPU. RaySynapse supports <a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>. Check <a href="docs/devices/#where-it-runs">device coverage</a>.</p>
 <a class="more" href="docs/observatory/">See how Meridian is built</a></div>
 <figure class="compare" style="--cut:50%">
 <div class="pair" data-reveal="wipe"><img src="media/meridian-d3d12.png" width="1280" height="720" loading="lazy" alt="A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows">
