@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 make docs PORT=8080
 ```
 
-Open [localhost](http://127.0.0.1:8080/). Stop with Ctrl+C. The first build fetches GLM and the public alpha viewer. It verifies the ZIP by SHA-256 before extraction. A local copy at `out/raysynapse-0.1.0-alpha.13-web.zip` is verified the same way.
+Open [localhost](http://127.0.0.1:8080/). Stop with Ctrl+C. The first build fetches GLM and the public alpha viewer. It verifies the ZIP by SHA-256 before extraction. A local copy at `out/raysynapse-0.1.0-alpha.14-web.zip` is verified the same way.
 
 Open [Studio](http://127.0.0.1:8080/studio/) and drop [the starter yard](../examples/starter/template/levels/yard.glb) to check local model import. After changing the viewer modules, run `make viewer-web`, then `node website/build.mjs` and `node --test website/site.test.mjs`.
 
