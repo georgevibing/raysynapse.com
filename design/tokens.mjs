@@ -40,7 +40,7 @@ export const layer = {under: -1, content: 1, over: 2, sticky: 10, header: 20, sk
 const list = (prefix, values) => Object.entries(values).map(([name, value]) => `--${prefix}${name}:${value};`).join('');
 export function css() {
   const pairs = i => Object.entries(color).map(([name, pair]) => `--${name}:${pair[i]};`).join('');
-  return `/* Made from website/design/tokens.mjs. */
+  return `/* Made from design/tokens.mjs. */
 :root{color-scheme:light dark;${ramp.map((value, i) => `--light-${i + 1}:${value};`).join('')}
 ${Object.entries(color).map(([name, [paper, black]]) => `--${name}:light-dark(${paper},${black});`).join('')}
 ${list('s-', space)}${list('t-', size)}${list('bend-', bend)}${list('d-', time)}${list('ease-', ease)}${list('z-', layer)}

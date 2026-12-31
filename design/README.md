@@ -1,6 +1,6 @@
 # The design of the site
 
-Every page of [raysynapse.com](https://raysynapse.com/) is made of the parts in this folder. `make storybook` shows each one with its states.
+Every page of [raysynapse.com](https://raysynapse.com/) is made of the parts in this folder. `pnpm storybook` shows each one with its states.
 
 The idea is light that jumps a gap and brings something to life. On the first screen a real frame hangs on five cables. Push a plug in and light runs up the cable, crosses into the picture and that part of the frame wakes. Everywhere else the same signal runs from what the reader touched to what changed, and the guides sit on lines like connections on a board. The words are node, link and signal. Nothing is drawn as a nerve or a brain.
 
@@ -48,7 +48,7 @@ The rim of a box answers within 100 ms, closes in at most 780 ms and is gone in 
 3. Take every colour, size, bend and time from the tokens. The markup has to work without the script.
 4. Add the name to its row in [bundle.mjs](bundle.mjs). `base` is for every page, `home` for the landing page and `docs` for the guides.
 5. Write `<name>.stories.mjs`: what it is, when to use it, when to leave it, and each state. Its title starts with `Components/`, `Landing/` or `Guides/`.
-6. Run `node --test website/design/tokens.test.mjs`. Then look at it in both settings, at phone and desktop width, with the keyboard and with reduced motion.
+6. Run `node --test design/tokens.test.mjs`. Then look at it in both settings, at phone and desktop width, with the keyboard and with reduced motion.
 
 ## Accessibility
 

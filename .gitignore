@@ -1,0 +1,7 @@
+# What get.mjs fetches
+/raysynapse/
+/out/
+node_modules/
+.env
+.env.*
+.DS_Store

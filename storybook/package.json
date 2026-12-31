@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "storybook dev --port 6006 --no-open --disable-telemetry",
-    "build": "storybook build --output-dir ../../out/storybook --disable-telemetry"
+    "build": "storybook build --output-dir ../out/storybook --disable-telemetry"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "11.1.2",

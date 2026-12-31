@@ -1,0 +1,94 @@
+name: Site
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Looks for new games and guides of the renderer. Without any it stops after a few seconds.
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # Only to keep the schedule on. GitHub switches it off after 60 days without a commit.
+    outputs:
+      build: ${{ steps.look.outputs.build }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compare the renderer's newest games with what is published
+        id: look
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newest=$(node get.mjs --find | sed -n 's/^commit=//p')
+          if [ -z "$newest" ]; then
+            echo "::notice::The renderer has no finished games yet, so there is nothing to build."
+            echo "build=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          live=$(curl -fsS --max-time 20 https://raysynapse.com/build.json | jq -r .renderer || true)
+          echo "newest $newest, published ${live:-unknown}"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$newest" = "$live" ]; then echo "build=no"; else echo "build=yes"; fi >> "$GITHUB_OUTPUT"
+      - name: Keep the schedule on
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/enable"
+  build:
+    needs: look
+    if: needs.look.outputs.build == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288
+        with:
+          version: 12.29.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Fetch the guides and the finished games of the renderer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node get.mjs
+      - name: Build the site
+        env:
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+        run: node build.mjs
+      - run: pnpm test
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        if: github.event_name != 'pull_request'
+        with:
+          path: out/site
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish raysynapse.com
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

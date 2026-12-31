@@ -1,0 +1,2 @@
+allowBuilds:
+  esbuild: false # Its platform package already has the program.

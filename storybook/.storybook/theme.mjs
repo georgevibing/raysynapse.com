@@ -1,8 +1,8 @@
 // Storybook's own pages and controls in the colours and type of the site.
 import {create} from 'storybook/theming';
 import {color} from '../../design/tokens.mjs';
-import mona from '../../../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
-import neon from '../../../node_modules/@fontsource/monaspace-neon/files/monaspace-neon-latin-400-normal.woff2?url';
+import mona from '../../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
+import neon from '../../node_modules/@fontsource/monaspace-neon/files/monaspace-neon-latin-400-normal.woff2?url';
 
 for (const [name, url, more] of [['Mona', mona, {weight: '200 900', stretch: '75% 125%'}], ['Neon', neon, {}]])
   if (![...document.fonts].some(font => font.family.replaceAll('"', '') === name)) document.fonts.add(new FontFace(name, `url(${url})`, {...more, display: 'swap'}));

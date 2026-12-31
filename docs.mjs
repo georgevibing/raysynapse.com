@@ -471,7 +471,7 @@ export function docs(output) {
    // The line from the map, or else the page's own first sentence, kept short enough for a search result.
    description: summary || firstSummaryLine(rawMarkdown, "RaySynapse guide: " + name + ".").replace(/[`*_]/g, "").replace(/^(.{0,150})\s.*$/s, (all, start) => all.length > 158 ? start + "…" : all),
    trail: [`<a href="${root}docs/">Guides</a>`, hidden ? `<a href="${root}docs/${group === "Recipes" ? "recipes" : "records"}/">${group}</a>` : `<a href="${root}docs/#${anchorOf(group)}">${group}</a>`, ...(section ? [section] : [])],
-   source: `${repo}/blob/${rev}/${source}`,
+   source: source.startsWith(mine) ? `${repo}.com/blob/main/${source.slice(mine.length)}` : `${repo}/blob/${rev}/${source}`,
    after: connected(near, {escape: esc}) + (place < 0 ? "" : pager(step(visible[place-1]), step(visible[place+1])))});
   mkdirSync(output+"/"+route(id),{recursive:true});
   writeFileSync(output+"/"+route(id)+"index.html",html);

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {sheets} from '../../design/bundle.mjs';
 
 const at = path => fileURLToPath(new URL(path, import.meta.url));
-const root = at('../../../'), design = at('../../design/');
+const root = at('../../'), design = at('../../design/');
 // The files that the site build puts beside its stylesheets.
 const beside = {
   'mona.woff2': '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2',
@@ -36,7 +36,7 @@ function site() {
     },
   };
 }
-const picture = (from, to) => ({from: root + from, to: '/media/' + to});
+const picture = (from, to) => ({from: root + 'raysynapse/' + from, to: '/media/' + to});
 
 export default {
   stories: ['../../design/**/*.stories.mjs', '../*.mdx'],
