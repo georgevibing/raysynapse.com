@@ -28,9 +28,6 @@
   <sub>The landing page. The picture is a real frame of the renderer. Pull a plug and that part of it goes.</sub>
 </p>
 
-> [!NOTE]
-> The site is moving in. For a few days raysynapse.com is still published from the renderer's repository. Until that one hands over its finished games, `pnpm get` finds nothing.
-
 ## What is RaySynapse?
 
 [RaySynapse](https://github.com/georgevibing/raysynapse) is an open-source renderer for real-time 3D games. The same C++ and the same shaders draw with Direct3D 12 on Windows, with WebGPU in a browser and with native Vulkan on Windows, Linux and Android. You keep the game. It draws the frame.
