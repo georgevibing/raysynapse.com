@@ -81,6 +81,10 @@ The page is black or white, and light is its only colour. Every part is a small 
 - **For everyone.** It works with the keyboard, without the script, with reduced motion, on a phone and in both settings.
 - **For agents too.** Every guide has a Markdown copy, and [llms.txt](https://raysynapse.com/llms.txt) lists them.
 
+## Check it
+
+`pnpm test` reads the built files: every link, the length of the landing page, contrast, search data and that nothing loads from another server. `pnpm look` then opens every page in Chromium at desktop and at phone size. It fails on an error, a request to another server, a cookie, stored data or a page wider than the screen. Install the browser once with `pnpm exec playwright-core install chromium`.
+
 ## How it is published
 
 The [Site workflow](.github/workflows/site.yml) publishes every push to `main`. Twice an hour it also looks for new guides and games of the renderer and publishes those. When a check fails, the last good site stays online.

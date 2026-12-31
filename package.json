@@ -12,14 +12,18 @@
     "pages": "node build.mjs --pages",
     "serve": "node raysynapse/tools/serve.mjs 8080 out/site",
     "test": "node --test repo.test.mjs site.test.mjs llms.test.mjs \"design/*.test.mjs\" \"design/components/*/*.test.mjs\"",
+    "look": "node check.mjs",
     "storybook": "pnpm -C storybook install --frozen-lockfile && pnpm -C storybook dev"
   },
   "devDependencies": {
     "@fontsource-variable/mona-sans": "6.0.1",
     "@fontsource/monaspace-neon": "6.0.1",
     "esbuild": "0.28.2",
-    "marked": "18.4.2"
+    "marked": "18.4.2",
+    "playwright-core": "1.66.1"
   },
-  "engines": { "node": "^24.0.0 || >=26.0.0" },
+  "engines": {
+    "node": "^24.0.0 || >=26.0.0"
+  },
   "packageManager": "pnpm@12.29.0"
 }

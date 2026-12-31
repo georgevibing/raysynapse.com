@@ -197,6 +197,9 @@ importers:
       marked:
         specifier: 18.4.2
         version: 18.4.2
+      playwright-core:
+        specifier: 1.66.1
+        version: 1.66.1
 
 packages:
 
@@ -372,6 +375,11 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
 snapshots:
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -486,3 +494,5 @@ snapshots:
       '@esbuild/win32-x64': 0.28.2
 
   marked@18.4.2: {}
+
+  playwright-core@1.66.1: {}

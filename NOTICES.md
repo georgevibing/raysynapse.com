@@ -11,6 +11,7 @@ The site and its code are under the [MIT license](LICENSE). This page names what
 - [Marked 18.4.2](https://github.com/markedjs/marked) (MIT) turns the Markdown of the guides into pages.
 - [esbuild 0.28.2](https://github.com/evanw/esbuild) (MIT) bundles the scripts.
 - [Storybook 11.1.2](https://github.com/storybookjs/storybook) with its documentation and accessibility add-ons and [Vite 8.4.6](https://github.com/vitejs/vite) (both MIT) show the components during development. Nothing of them is published.
+- [Playwright 1.66.1](https://github.com/microsoft/playwright) (Apache-2.0) opens the pages in the browser check.
 
 ## Logos
 

@@ -27,6 +27,6 @@ Fork the repository, create a branch from `main` and keep the change small.
 2. Read [the rules of the site](AGENTS.md) for what you touch. They are short, and tests hold most of them.
 3. Reuse a component before you write one. A new one gets a story that shows its states. [The design guide](design/README.md) explains how.
 4. Look at the result in the light and the dark setting, at phone and desktop width, with the keyboard and with reduced motion.
-5. Run `pnpm build` and `pnpm test`. Open the pull request and add a picture of what changed.
+5. Run `pnpm build`, `pnpm test` and `pnpm look`. Open the pull request and add a picture of what changed.
 
 Use only pictures and films from a running player of RaySynapse, and only material that you may publish. Name fonts, icons and art of others in [NOTICES.md](NOTICES.md). Contributions use the [MIT license](LICENSE).
