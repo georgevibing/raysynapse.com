@@ -153,7 +153,7 @@ test("each motion preview is optional and fits its transfer budget", () => {
 });
 
 test("the local player can seek to the end of the reel", {timeout: 10000}, async t => {
-  const server = spawn(process.execPath, [code("tools/serve.mjs"),"0"]);
+  const server = spawn(process.execPath, [code("tools/serve.mjs"),"0",output]);
   t.after(() => server.kill());
   const [message] = await once(server.stdout,"data");
   const path = "media/raysynapse.mp4";
