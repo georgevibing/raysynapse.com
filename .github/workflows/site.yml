@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Looks for new games and guides of the renderer. Without any it stops after a few seconds.
+    # The backup of the Follow workflow. Without new games it stops after a few seconds.
     - cron: '7,37 * * * *'
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: write # Only to keep the schedule on. GitHub switches it off after 60 days without a commit.
+      actions: write # Only to start the Follow workflow and to keep the schedule on.
     outputs:
       build: ${{ steps.look.outputs.build }}
     steps:
@@ -44,11 +44,18 @@ jobs:
           live=$(curl -fsS --max-time 20 https://raysynapse.com/build.json | jq -r .renderer || true)
           echo "newest $newest, published ${live:-unknown}"
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$newest" = "$live" ]; then echo "build=no"; else echo "build=yes"; fi >> "$GITHUB_OUTPUT"
-      - name: Keep the schedule on
-        if: github.event_name == 'schedule'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: github.event_name != 'pull_request'
+        with:
+          node-version: 24
+      - name: Keep following the renderer
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        continue-on-error: true # The site is published even when this fails.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/enable"
+        run: |
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/enable"
+          node follow.mjs --start
   build:
     needs: look
     if: needs.look.outputs.build == 'yes'

@@ -11,7 +11,7 @@
     "build": "node build.mjs",
     "pages": "node build.mjs --pages",
     "serve": "node raysynapse/tools/serve.mjs 8080 out/site",
-    "test": "node --test repo.test.mjs site.test.mjs llms.test.mjs \"design/*.test.mjs\" \"design/components/*/*.test.mjs\"",
+    "test": "node --test repo.test.mjs follow.test.mjs site.test.mjs llms.test.mjs \"design/*.test.mjs\" \"design/components/*/*.test.mjs\"",
     "look": "node check.mjs",
     "storybook": "pnpm -C storybook install --frozen-lockfile && pnpm -C storybook dev"
   },

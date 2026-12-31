@@ -1,7 +1,7 @@
 // Fetches what the site is made from into raysynapse/: the renderer's repository at the newest commit whose browser games are
 // finished, and those games. It needs Git and the GitHub CLI, signed in to any account.
 //   node get.mjs          fetch them
-//   node get.mjs --find   only print the commit, or nothing when there are no finished games
+//   node get.mjs --find   only print the commit and when its games were made, or nothing when there are no finished games
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
 
@@ -14,7 +14,7 @@ const newest = artifacts.filter(({expired, workflow_run: from}) => !expired && f
   .sort((a, b) => b.workflow_run.id - a.workflow_run.id)[0];
 const {id, head_sha: commit} = newest?.workflow_run ?? {};
 
-if (process.argv.includes('--find')) console.log(`commit=${commit ?? ''}`);
+if (process.argv.includes('--find')) console.log(`commit=${commit ?? ''}\nmade=${newest?.created_at ?? ''}`);
 else if (!commit) throw new Error(`${renderer} has no finished games yet. Every push to its main branch makes them.`);
 else {
   const there = existsSync(folder + '/out/games/games.json') && JSON.parse(readFileSync(folder + '/out/games/games.json', 'utf8')).commit;

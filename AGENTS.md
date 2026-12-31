@@ -66,6 +66,7 @@ The [design guide](design/README.md) has the times, the sizes and the way to add
 
 - `pnpm pages` needs one full build before it.
 - The guides and the games always come from one commit of the renderer. `pnpm content` fetches both.
+- A change in the renderer is live about 45 minutes after its push: its games are built, [follow.mjs](follow.mjs) finds them within a quarter of an hour, and the site is built and checked.
 - A new component appears only when its name is in [design/bundle.mjs](design/bundle.mjs).
 - Storybook has its own packages and lockfile in `storybook/`. The site never installs them.
 - New fonts, icons and art are named in [NOTICES.md](NOTICES.md).

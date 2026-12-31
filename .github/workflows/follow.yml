@@ -1,0 +1,35 @@
+# Publishes new guides and games of the renderer. One round: wait on the timer of the environment "wait", which uses no machine,
+# look for something new, start the Site workflow if there is, and start the next round.
+# GitHub's schedule came hours late or not at all. It stays in the Site workflow as a backup, and every Site run restarts the rounds.
+name: Follow the renderer
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: follow
+  cancel-in-progress: false
+
+jobs:
+  look:
+    environment: wait
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Look for new guides and games
+        run: node follow.mjs
+      - name: Start the next round
+        if: always()
+        run: node follow.mjs --next

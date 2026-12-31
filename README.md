@@ -84,7 +84,7 @@ The page is black or white, and light is its only colour. Every part is a small 
 
 ## How it is published
 
-The [Site workflow](.github/workflows/site.yml) publishes every push to `main`. Twice an hour it also looks for new guides and games of the renderer and publishes those. When a check fails, the last good site stays online.
+The [Site workflow](.github/workflows/site.yml) publishes every push to `main`. The [Follow workflow](.github/workflows/follow.yml) looks for new guides and games of the renderer every quarter of an hour and has them published. When a check fails, the last good site stays online. To publish at once, run `gh workflow run site.yml`.
 
 ## Contributing
 
