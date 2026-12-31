@@ -1,0 +1,8 @@
+/* Light from a picture. rays.client.mjs draws it over the page, and nothing in the page depends on it. */
+.ray{position:absolute;pointer-events:none}
+.ray.rim{left:0;top:0;z-index:var(--z-over)}
+.ray.pour{inset:0;width:100%;height:100%;z-index:var(--z-under)}
+/* It takes the place of the plain line that a box shows without WebGPU. */
+.rays [data-near]:before{display:none}
+@media print{.ray{display:none}}
+@media(forced-colors:active){.ray{display:none}}

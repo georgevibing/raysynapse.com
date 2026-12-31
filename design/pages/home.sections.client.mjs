@@ -2,6 +2,7 @@
 import {excite, light} from '../components/box/box.client.mjs';
 import {near} from '../components/box/near.client.mjs';
 import {compare} from '../components/compare/compare.client.mjs';
+import {shining} from '../components/rays/rays.client.mjs';
 import {terminal, ties} from '../components/terminal/terminal.client.mjs';
 
 // data-enter="top 70%" says where a signal reaches the box. A connection between sections ends there.
@@ -37,8 +38,8 @@ export function sections({carry = () => {}} = {}) {
   for (const box of boxes) seen.observe(box);
   near(document.querySelector('main'));
 
-  // A frame and the wide picture take the pointer's light on the side where it came in.
+  // The wide picture takes the pointer's light on the side where it came in. A frame does so where it has no rim of its own.
   for (const card of document.querySelectorAll('.card,.wide')) card.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') excite(card.matches('.wide') ? card.querySelector('.box') : card, {point: [event.clientX, event.clientY]});
+    if (event.pointerType === 'mouse' && !(shining() && card.matches('.card'))) excite(card.matches('.wide') ? card.querySelector('.box') : card, {point: [event.clientX, event.clientY]});
   });
 }

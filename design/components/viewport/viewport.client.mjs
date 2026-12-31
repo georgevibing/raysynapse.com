@@ -1,5 +1,6 @@
 import {excite, still} from '../box/box.client.mjs';
 import {patch} from '../patch/patch.client.mjs';
+import {pour} from '../rays/rays.client.mjs';
 import {court} from './viewport.mjs';
 
 // The pictures of the first screen: a game that the cables take apart, then the worlds that open as a flight.
@@ -17,9 +18,11 @@ export function viewport({busy = () => false} = {}) {
   const $ = selector => document.querySelector(selector);
   const hero = $('.hero'), frame = $('.viewport'), screen = $('.screen'), depth = $('.depth'), motion = $('#motion'), name = $('#name'), about = $('#about');
   const dock = $('.dock'), controls = $('.controls'), media = $('.frame').getAttribute('src').replace(/[^/]*$/, '');
-  const cables = patch({frame, court: $('.court'), dock, media, position: court.position});
-  const buttons = [...document.querySelectorAll('.thumb')], backgrounds = [...document.querySelectorAll('.back')], previews = new Map();
   let current = 0, playing = false, inView = true, auto, chosen = false;
+  // The picture that is there lights the page round it.
+  const glow = pour({section: hero, frame, sun: court.sun.falls, calm: () => dock.getBoundingClientRect().bottom - 26});
+  const cables = patch({frame, court: $('.court'), dock, media, position: court.position, seen: (image, parts) => { if (!current) glow.show(image, court.sun.much(parts)); }});
+  const buttons = [...document.querySelectorAll('.thumb')], backgrounds = [...document.querySelectorAll('.back')], previews = new Map();
 
   function update() {
     const label = (playing ? 'Pause' : 'Play') + ' scene preview', index = current;
@@ -82,6 +85,7 @@ export function viewport({busy = () => false} = {}) {
       incoming.classList.add('shown');
       void incoming.offsetWidth;
       incoming.classList.add('enter');
+      if (mine) glow.show(incoming);
     };
     // Wait a moment for the full picture, so the change does not uncover a blurred one.
     Promise.race([incoming.decode?.().catch(() => {}), new Promise(done => setTimeout(done, 450))]).then(arrive);

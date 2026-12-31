@@ -9,7 +9,8 @@ const wait = time => new Promise(done => setTimeout(done, time));
 const aside = [-22, 16, -12, 20, -18];
 
 // Runs the cables of one frame. frame is the box, court holds the pictures and media is their folder.
-export function patch({frame, court, dock, media, position = '50% 50%'}) {
+// seen(image, parts) hears which picture is coming up and which parts it has.
+export function patch({frame, court, dock, media, position = '50% 50%', seen = () => {}}) {
   const root = dock.querySelector('.patch'), svg = root.querySelector('.cables'), whole = court.querySelector('.frame');
   const buttons = [...root.querySelectorAll('.switch')], every = buttons.length, on = new Set(buttons.map(button => +button.dataset.digit));
   const pictures = new Map(), thrifty = Boolean(navigator.connection?.saveData);
@@ -31,7 +32,7 @@ export function patch({frame, court, dock, media, position = '50% 50%'}) {
     const mine = ++turn, image = await load(code(on, every));
     if (!image || mine < begun) return;
     begun = mine;
-    if (still.matches || x === undefined) { finish(); replace(lay(image)); return; }
+    if (still.matches || x === undefined) { finish(); replace(lay(image)); seen(top, on); return; }
     if (!more) finish();                          // What drains must be the picture on top.
     const w = court.offsetWidth, h = court.offsetHeight, far = Math.ceil(Math.hypot(Math.max(x, w - x), h));
     const timing = {duration: more ? 560 : 420, easing: more ? 'cubic-bezier(.3,.1,.3,1)' : 'cubic-bezier(.5,0,.3,1)', fill: 'both'};
@@ -39,6 +40,7 @@ export function patch({frame, court, dock, media, position = '50% 50%'}) {
     const old = top, layer = lay(image);
     if (!more && old) court.insertBefore(layer, old);
     top = layer;
+    seen(top, on);
     const front = document.createElement('i');
     front.className = 'front';
     Object.assign(front.style, {width: 2 * far + 'px', height: 2 * far + 'px', left: x - far + 'px', top: h - far + 'px'});
@@ -178,6 +180,7 @@ export function patch({frame, court, dock, media, position = '50% 50%'}) {
   function settle() {
     for (const wire of wires) { wire.button.setAttribute('aria-checked', true); on.add(wire.digit); live(wire, true); wire.cable.plugged = true; wire.cable.settle(); paint(wire); }
     if (!top) { top = lay(whole); top.className = ''; top.alt = ''; }
+    seen(top, on);
     frame.classList.add('awake', 'lit');
   }
   return {
@@ -189,6 +192,7 @@ export function patch({frame, court, dock, media, position = '50% 50%'}) {
       if (!all?.every(Boolean)) return settle();
       top = lay(all[0]);
       on.clear();
+      seen(top, on);
       for (const {button} of wires) button.setAttribute('aria-checked', false);
       frame.classList.add('awake');
       await new Promise(seen => new IntersectionObserver((entries, eye) => { if (entries.some(entry => entry.isIntersecting)) { eye.disconnect(); seen(); } }, {threshold: .6}).observe(frame));
@@ -197,6 +201,6 @@ export function patch({frame, court, dock, media, position = '50% 50%'}) {
     },
     settle,
     // Another picture took the frame, or this one is back.
-    away(yes) { root.classList.toggle('away', yes); if (!yes) place(); },
+    away(yes) { root.classList.toggle('away', yes); if (!yes) { place(); if (top) seen(top, on); } },
   };
 }

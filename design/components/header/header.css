@@ -21,7 +21,10 @@
 #search svg{width:16px;height:16px}#search kbd{margin-left:auto}
 kbd{font-size:12px;line-height:1;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--bend-chip);padding:4px 7px;color:var(--quiet);background:var(--ground)}
 #nav,.menu{display:none}
+/* Over the first screen the light behind the header shows through. */
+.top .circle{background:transparent}
 @media(hover:hover) and (pointer:fine){
+  .top .circle:hover{background:var(--raised)}
   .top nav a:hover{color:var(--ink)}
   #search:hover{border-color:var(--ink);color:var(--ink)}
   /* The strokes close the gap, as a signal does. */

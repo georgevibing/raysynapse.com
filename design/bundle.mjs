@@ -6,7 +6,7 @@ import {css} from './tokens.mjs';
 const here = new URL('./', import.meta.url);
 // A new component is one name in one of these rows.
 export const sheets = {
-  base: ['box', 'button', 'theme', 'copy', 'header', 'footer', 'dialog'],
+  base: ['box', 'rays', 'button', 'theme', 'copy', 'header', 'footer', 'dialog'],
   home: ['patch', 'viewport', 'tabs', 'compare', 'features', 'strip', 'terminal', 'card', 'command', 'flight'],
   docs: ['sidebar', 'contents', 'finder', 'article', 'snippet', 'table', 'connected', 'map', 'pager'],
 };

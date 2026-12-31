@@ -1,4 +1,7 @@
-// One listener for the whole page. Boxes near the pointer are told where it is, so their borders can pick up its light.
+import {rim, shining} from '../rays/rays.client.mjs';
+
+// Boxes with data-near answer the pointer. Where WebGPU is there, the box under it gets a rim of light, see rays.client.mjs.
+// Elsewhere one listener for the whole page tells the boxes where the pointer is, and their borders show a plain line there.
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 const reach = 150;
 let boxes = [], frame = 0, x = 0, y = 0;
@@ -19,10 +22,10 @@ function shine() {
   });
 }
 export function near(root = document) {
-  for (const box of root.querySelectorAll('[data-near]')) seen.observe(box);
+  for (const box of root.querySelectorAll('[data-near]')) { seen.observe(box); rim(box); }
 }
 addEventListener('pointermove', event => {
-  if (event.pointerType !== 'mouse' || !fine.matches || !boxes.length) return;
+  if (event.pointerType !== 'mouse' || !fine.matches || !boxes.length || shining()) return;
   x = event.clientX; y = event.clientY;
   frame ||= requestAnimationFrame(shine);
 }, {passive: true});

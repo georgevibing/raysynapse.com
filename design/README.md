@@ -6,10 +6,11 @@ The idea is light that jumps a gap and brings something to life. On the first sc
 
 ## What holds everywhere
 
-- **Black, white and one lamp.** The page and its greys have no hue. The only colour is light, and [light.mjs](light.mjs) makes all of it: one lamp at nine exposures, from faint cobalt to white. The shaders read the same numbers.
+- **Black, white and light.** The page and its greys have no hue. The only colour is light, and it has two sources. [light.mjs](light.mjs) is the lamp of the site at nine exposures, from faint cobalt to white. The other source is a picture: it lights the edge of its own box, in its own colours. Nobody picks a colour by hand.
 - **Ink on paper.** The light setting is drawn for itself, not turned around. Light is dark blue ink there, because a glow on white cannot be seen.
 - **Two typefaces.** Mona Sans for words, Monaspace Neon for code.
 - **One bend.** 14 px for a box, 10 px for a control in it, 6 px for a chip.
+- **Light from the picture.** The sun of the first frame falls out of it, in the direction it has in the scene, and goes when its plug is pulled. A box under the pointer or the focus gets a rim like cut glass. See [rays](components/rays/rays.mjs). A box without a picture shines in the light of the lamp.
 - **One gesture.** A signal runs along a link, jumps a small gap, and the box it reaches forms. It goes from what was touched to what changed.
 
 ## Times
@@ -25,6 +26,8 @@ The idea is light that jumps a gap and brings something to life. On the first sc
 | All of it together | At most 900 ms |
 
 What a key does happens at once. Nothing plays when a guide opens. With reduced motion everything is simply there.
+
+The rim of a box answers within 100 ms, closes in at most 780 ms and is gone in half a second. A glint goes on round only while the pointer stays. WebGPU draws it on one clock that stops when nothing changes. Where WebGPU is missing, a box shows a plain line near the pointer.
 
 ## Where things are
 

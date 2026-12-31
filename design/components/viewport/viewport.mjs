@@ -6,7 +6,9 @@ const sizes = '(max-width: 1079px) 100vw, 58vw';
 // The game that opens the page. Its picture is taken apart by cables. parts is a list of [name, digit].
 export const court = {folder: 'court/', name: 'Meridian', about: 'Real frames. Pull a plug.', position: '46% 50%',
   alt: 'An orange robot before an arch in the evening sun. In the hall behind it shines a great brass lens',
-  parts: [['Lamps', 2], ['Sky', 1], ['Sun', 0], ['Materials', 3], ['Fog', 4]]};
+  parts: [['Lamps', 2], ['Sky', 1], ['Sun', 0], ['Materials', 3], ['Fog', 4]],
+  // The sun of the scene comes from the upper left. Its light shows in the air when there is fog, and is gone without the sun.
+  sun: {falls: [.62, .78], much: parts => parts.has(0) ? parts.has(4) ? 1 : .22 : 0}};
 // A scene with its own shaders says so beside the picture.
 const scene = 'A live scene. It adds its own shaders to the stock pipeline.';
 // The first picture is in the page and in the head as a preload. The others wait until somebody points at them.
