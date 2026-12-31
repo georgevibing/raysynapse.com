@@ -1,3 +1,25 @@
+/* Where to begin: one line through a few guides, lit from its start. */
+.route{margin:34px 0 12px}
+.route>p{margin:0 0 14px;font-size:15px;font-weight:600}
+.route ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}
+.route li{position:relative;margin:0;padding:30px 0 0;line-height:1.4}
+.route li:before{content:"";position:absolute;left:0;right:-24px;top:7px;height:1.5px;background:var(--signal)}
+.route li:last-child:before{right:0;background:linear-gradient(90deg,var(--signal),transparent)}
+.route .node{--node:15px;position:absolute;left:0;top:0;border-color:var(--signal)}
+.route li:first-child .node,.route a:visited .node{background-color:var(--signal)}
+.route a{font-size:18px;font-weight:560;letter-spacing:-.015em;text-decoration:none}
+.route a:after{content:"";position:absolute;inset:0;z-index:2;border-radius:var(--bend-chip)}
+.route a:focus-visible{outline:none}
+.route li:has(a:focus-visible){outline:2px solid var(--ink);outline-offset:6px;border-radius:var(--bend-chip)}
+.route span{display:block;margin-top:4px;font-size:14.5px;color:var(--quiet);text-wrap:pretty}
+@media(hover:hover) and (pointer:fine){.route li:hover a{text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:1.5px;text-underline-offset:.28em}.route li:hover .node{background-color:var(--signal)}}
+@media(max-width:820px){
+  .route ol{grid-template-columns:minmax(0,1fr)}
+  .route li{padding:0 0 20px 30px}.route li:last-child{padding-bottom:0}
+  .route li:before{left:7px;right:auto;top:8px;bottom:-8px;width:1.5px;height:auto}
+  .route li:last-child:before{display:none}
+  .route .node{top:5px}
+}
 .narrow-down{position:sticky;top:68px;z-index:var(--z-sticky);display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:28px 0 8px;padding:12px 0;background:var(--ground);border-bottom:1px solid var(--line)}
 :root:not(.js) .narrow-down label{display:none}
 .narrow-down label{position:relative;flex:1 1 260px;max-width:380px}

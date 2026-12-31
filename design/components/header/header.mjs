@@ -10,7 +10,7 @@ export function header(root, {guides = false, here = '', repo} = {}) {
   return `<header class="top${guides ? ' solid' : ''}">
 ${guides ? `<button id="nav" class="circle" type="button" aria-expanded="false" aria-controls="chapters" aria-label="Guides menu">${icon('menu')}</button>` : ''}${brand(root)}
 <nav id="links" aria-label="Site">${link(root + 'docs/', 'Guides')}${link(guides ? root + 'docs/examples/' : '#play', 'Examples')}${link(root + 'docs/api/', 'API')}<a href="${repo}">GitHub</a></nav>
-${guides ? `<button id="search" type="button" aria-haspopup="dialog">${icon('search')}<span>Search</span><kbd>Ctrl K</kbd></button>` : ''}
+${guides ? `<button id="search" type="button" aria-haspopup="dialog">${icon('search')}<span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>` : ''}
 ${themeSwitch()}
 ${guides ? '' : button('Make a game', {href: root === './' ? 'docs/starter/' : root + 'docs/starter/', main: true, small: true}) + `
 <button class="menu circle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links">${icon('menu')}</button>`}

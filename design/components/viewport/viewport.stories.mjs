@@ -8,13 +8,10 @@ const worlds = [
   ['meridian', 'Blue Meridian', 'Northern lights and a ringed planet above a glacial fjord'],
 ];
 export default {title: 'Landing/Viewport', parameters: {layout: 'fullscreen', ...about(
-  'A frame from the renderer with the controls of a player under it. It is the first picture a visitor sees, so it is painted at once and light only brings it up.',
-  ['`viewport(worlds)` for the markup and `viewport()` from the client for its behaviour.', '`view.light({point: [x, y]})` when light first reaches the frame. The hero sends `world` when another world is chosen.'],
-  ['Do not hide the picture while something loads. Dim it.', 'Do not start the preview for a visitor who saves data or asks for less motion.'])}};
-// The first screen's layout around the frame. Choose a world, swipe, or use the arrow keys.
-const stage = `<section class="hero"><div class="hero-light" aria-hidden="true"></div><div class="pitch"><h1 class="display">A renderer for real&#8209;time 3D&nbsp;games.</h1><p>A live frame and the controls of a player.</p></div><div class="scene">${markup(worlds)}</div></section>`;
-export const Lit = {render: () => stage, play: () => { viewport().light({at: 0}); }};
-// Before the first light arrives the picture is dim, never empty.
-export const Waiting = {render: () => stage};
-// The worlds take turns until somebody chooses one.
-export const TakingTurns = {render: () => stage, play: () => { const view = viewport(); view.light({at: 0}); view.hero.classList.add('touring'); }};
+  'A real frame, what feeds it, and the choice of pictures. It opens on a game that the cables take apart. The other pictures are live scenes that open as a flight.',
+  ['`viewport(worlds)` for the markup and `viewport()` from the client for its behaviour.', '`view.cables.wake()` when the page opens, `view.cables.settle()` when it should simply be there. The hero sends `world` when another picture is chosen.'],
+  ['Do not start the preview for a visitor who saves data or asks for less motion.', 'Do not let the pictures change by themselves. The reader may be holding a plug.'])}};
+const stage = `<section class="hero"><div class="pitch"><h1 class="display">A renderer for real&#8209;time 3D&nbsp;games.</h1><p>A frame, its cables and three live worlds.</p></div><div class="scene">${markup(worlds)}</div></section>`;
+export const Game = {render: () => stage, play: () => { viewport().cables.settle(); }};
+// Choose a picture, swipe, or use the arrow keys.
+export const World = {render: () => stage, play: () => { const view = viewport(); view.cables.settle(); view.select(1); }};

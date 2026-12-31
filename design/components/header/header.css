@@ -32,7 +32,7 @@ kbd{font-size:12px;line-height:1;border:1px solid var(--line);border-bottom-widt
   .top{height:62px;gap:8px}
   .top.solid nav{display:none}.top.solid .brand{margin-right:auto}
   #nav{display:inline-flex}
-  #search{width:44px;height:44px;padding:0;justify-content:center;border-color:transparent}#search span,#search kbd{display:none}
+  #search{width:44px;height:44px;padding:0;justify-content:center;border-color:transparent}#search kbd{display:none}#search span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(max-width:720px){
   .menu{display:inline-flex}

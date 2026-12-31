@@ -9,4 +9,5 @@ const groups = [{id: 'start', name: 'Start', sections: [{name: '', guides: [guid
 export default {title: 'Guides/Map', parameters: about(
   'Every guide on one page, by group and section, with one plain line each. Typing narrows it. Without the script the whole map is there and the field is not.',
   ['It draws what `guideMap()` in docs.mjs returns: groups, sections, guides and the links between them.'], ['Do not write a second list of guides anywhere.'])};
-export const Map = {render: () => live(map(groups, {root: '#', escape: text => text}), () => work())};
+const all = groups.flatMap(group => group.sections.flatMap(section => section.guides));
+export const Map = {render: () => live(map(groups, {root: '#', escape: text => text, route: all.slice(0, 4)}), () => work())};

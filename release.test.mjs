@@ -176,5 +176,5 @@ test("home pages show the stock game, three commands and four routes", () => {
     for (const page of ["examples/meridian/windows.png","examples/meridian/web.png","examples/starter/README.md","docs/fit.md","docs/features.md","docs/agents.md"])
       assert(source.includes(page),file+" missing "+page);
   }
-  assert(home().includes('media/meridian-webgpu.png'));
+  assert(home().includes('media/meridian-webgpu.webp'));
 });

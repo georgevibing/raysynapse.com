@@ -49,7 +49,6 @@ export default {
   staticDirs: [
     {from: '../../media', to: '/media'},
     // Pictures that the site takes from the examples.
-    picture('examples/meridian/windows.png', 'meridian-d3d12.png'), picture('examples/meridian/web.png', 'meridian-webgpu.png'),
     picture('examples/game/salute.png', 'night-shift-salute.png'), picture('examples/game/counter.png', 'night-shift-counter.png'),
   ].filter(({from}) => from.startsWith('..') || existsSync(from)),
   viteFinal: config => ({...config, plugins: [site(), ...(config.plugins ?? [])],

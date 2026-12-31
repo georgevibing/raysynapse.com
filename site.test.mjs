@@ -396,8 +396,9 @@ test("motion is optional, answers a hovering pointer only and uses no library", 
   assert.doesNotMatch(rest, /:hover/);
   assert.doesNotMatch(css, /transition:all|ease-in(?!-out)|bounce|elastic/);
   for (const text of [script, guide]) assert.doesNotMatch(text, /from "(?!\.\/)|gsap|framer|"wheel"/);
-  // The worlds take turns only where motion and data are welcome.
-  assert.match(script, /canPreview\(\)\) \{\s*hero\d*\.classList\.add\("touring"\)/);
+  // The first screen never changes by itself once it is awake: a reader may be holding a plug.
+  assert.doesNotMatch(script, /touring/);
+  assert.match(readFileSync(output+"index.html","utf8"), /role="switch" aria-checked="true" class="switch"/);
   // Search has a key with Ctrl or Cmd. A single letter would fire while somebody dictates.
   assert.match(guide, /key\.toLowerCase\(\) === "k" && \(event\.metaKey \|\| event\.ctrlKey\)/);
   assert.doesNotMatch(guide, /key === "\/"/);
@@ -449,7 +450,7 @@ test("search engines and assistants can find, read and describe every page", () 
   assert.ok(home.includes('<link rel="canonical" href="'+site+'">'));
   assert.ok(home.includes('<meta property="og:url" content="'+site+'">'));
   assert.match(home, /<link rel="alternate" type="text\/plain" href="llms\.txt"/);
-  assert.match(home, /<link rel="preload" as="image" href="media\/choir\.webp"[^>]*fetchpriority="high">/);
+  assert.match(home, /<link rel="preload" as="image" href="media\/court\/11111\.webp"[^>]*fetchpriority="high">/);
   const types = new Map(graph(home).map(entry => [entry["@type"], entry]));
   assert.deepEqual([...types.keys()], ["WebSite", "SoftwareSourceCode", "SoftwareApplication"]);
   const version = JSON.parse(readFileSync("package.json","utf8")).version;

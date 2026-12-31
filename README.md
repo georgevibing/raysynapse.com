@@ -83,3 +83,17 @@ Use the same revision of the [worlds and their player](../examples/worlds/README
 Check seeking on the local server. Drag the reel to the last few seconds. The source address should appear without a restart or full reload.
 
 The 30-second reel shows the three worlds with other cameras, then Night Shift, Tidal Relay and Meridian. Every shot is recorded from the Direct3D 12 players at normal speed. Check the opening gate, the whale and its splash, the names of the places and the end title. Include the score and effects in the reel only. Inspect the decoded uploads and test the static fallback, responsive crops and keyboard controls before publishing.
+
+### The frame with the cables
+
+`media/court/` holds 32 captures of Meridian from one camera, one for every choice of plugs, at 1440 × 900 and at 720 × 450 in `small/`. The five digits of a name are sun, sky, lamps, materials and fog, and 1 means on. They come from the browser player on High without the HUD or wind.
+
+| Part | What off means |
+| --- | --- |
+| Sun | No sunlight and no sun shadows |
+| Sky | `Effects::environmentScale` is 0 |
+| Lamps | `Pipeline::setLights({})` |
+| Materials | Scene data: every opaque surface gets one matte grey material. The bushes keep their colour |
+| Fog | `Effects::fog.extinction` is 0 and there are no fog volumes |
+
+The exposure is held, so a frame gets darker when a light goes. The fog is set for this view and is thinner than in the game. Capture all 32 in one run: they lie on top of each other in the page. `media/parts/` holds the crops of the six feature pictures from the same game and Night Shift.

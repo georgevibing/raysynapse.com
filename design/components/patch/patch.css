@@ -1,0 +1,44 @@
+/* A frame and the cables that feed it. The dock keeps its height, so nothing moves when it shows something else. */
+.dock{position:relative;display:grid;height:156px}
+.dock>*{grid-area:1/1;transition:opacity var(--d-quick) ease,visibility 0s}
+.dock>.away{opacity:0;visibility:hidden;transition:opacity var(--d-press) ease,visibility 0s var(--d-press)}
+.patch{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;padding:0 clamp(0px,2cqi,20px)}
+/* Without the script there is nothing to pull. */
+html:not(.js) .dock{visibility:hidden}
+.switch{position:relative;z-index:1;justify-self:center;display:grid;justify-items:center;gap:9px;min-width:64px;padding:8px 8px 7px;border-radius:var(--bend-control);font-size:14.5px;font-weight:560;line-height:1.2;color:var(--ink);transition:color var(--d-quick) ease,background-color var(--d-quick) ease}
+.jack{width:24px;height:24px;border-radius:var(--bend-round);border:1.5px solid var(--edge);display:grid;place-items:center;transition:border-color var(--d-quick) ease,transform var(--d-press) var(--ease-out)}
+.jack:after{content:"";width:8px;height:8px;border-radius:inherit;background:var(--edge);transition:background-color var(--d-quick) ease}
+.switch.live .jack{border-color:var(--signal)}
+.switch.live .jack:after{background:var(--signal)}
+.switch[aria-checked=false]{color:var(--quiet)}
+/* Off is a word too, for whoever does not see the plug or the colour. The switch says its state itself. */
+.switch[aria-checked=false]:after{content:"off" / "";position:absolute;top:12px;left:calc(50% + 18px);font:400 12px/1.4 var(--mono)}
+.switch:active .jack{transform:scale(.9)}
+@media(hover:hover) and (pointer:fine){.switch:hover{background:var(--raised);color:var(--ink)}}
+
+.cables{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.cables path{fill:none;stroke-linecap:round}
+.cables .port{fill:var(--edge)}
+.sheath{stroke:var(--wire);stroke-width:4.5}
+.cables .halo{stroke:var(--glow);stroke-width:12;opacity:0;transition:opacity .3s ease}
+.cables .core{stroke:var(--signal);stroke-width:1.8;opacity:0;transition:opacity var(--d-quick) ease}
+.cables .live .halo{opacity:.2}
+.cables .live .core{opacity:1}
+.cables .pulse{stroke:var(--hot);stroke-width:3.2;opacity:0}
+.plug{pointer-events:auto;cursor:grab;touch-action:pan-y}
+.plug .grip{fill:transparent}
+.plug .body{fill:var(--ink)}
+.plug .tip{fill:var(--quiet)}
+.plug.held{cursor:grabbing}
+
+/* The pictures lie on top of each other. The one on top opens from where its light came in. */
+.court{overflow:hidden;background:#000}
+.court img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* A wave of light runs ahead of what it brings. */
+.front{position:absolute;border-radius:var(--bend-round);pointer-events:none;mix-blend-mode:plus-lighter}
+.front:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(closest-side,#0000 90%,color-mix(in srgb,var(--light-4) 70%,#0000) 96.5%,var(--light-6) 99%,#0000)}
+/* Until the cables are ready the frame is dark. If the script never comes, the whole picture does. */
+@media(prefers-reduced-motion:no-preference){.js .viewport:not(.awake) .frame{animation:arrive .5s 5s both}}
+@keyframes arrive{from{opacity:0}}
+@media(max-width:560px){.dock{height:140px}.switch{min-width:0;padding-inline:4px;font-size:13px}.switch[aria-checked=false]:after{left:calc(50% + 15px)}}
+@media(forced-colors:active){.jack:after{background:ButtonBorder}.switch.live .jack:after{background:Highlight}.sheath{stroke:CanvasText}.plug .body{fill:CanvasText}}

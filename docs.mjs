@@ -528,6 +528,8 @@ const anchorOf = group => group.toLowerCase().replaceAll(" ", "-");
 
 // Everything the site knows about how the guides hang together, read once from the map above and from the guides themselves:
 // the groups with their sections and guides, and for each guide the others it is linked with and how often, in either direction.
+// The way for a newcomer, marked on the overview.
+const beginning = ["start", "starter", "choose", "look"];
 export function guideMap() {
  const guides = new Map(pages.map(([group, id, title, source, section, summary]) => [id, {id, title, summary, group, section, source, links: new Map()}]));
  const at = new Map([...guides.values()].map(guide => [guide.source, guide]));
@@ -594,7 +596,7 @@ function map(output, known) {
  }
  mkdirSync(output + "/docs", {recursive: true});
  writeFileSync(output + "/docs/index.html", shell({title: "Guides. RaySynapse", root, id: "", wide: true,
-  body: `<h1>Guides</h1><p class="lede">Start with a game that runs. Then turn on what your scene needs.</p>`, after: drawMap(known.groups, {root, escape: esc}),
+  body: `<h1>Guides</h1><p class="lede">Start with a game that runs. Then turn on what your scene needs.</p>`, after: drawMap(known.groups, {root, escape: esc, route: beginning.map(id => known.guides.get(id))}),
   description: "Every RaySynapse guide: start a game, turn on features, look up the API and open the examples."}));
  writeFileSync(output + "/docs/index.md", markdown);
 }

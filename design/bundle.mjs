@@ -7,7 +7,7 @@ const here = new URL('./', import.meta.url);
 // A new component is one name in one of these rows.
 export const sheets = {
   base: ['box', 'button', 'theme', 'copy', 'header', 'footer', 'dialog'],
-  home: ['viewport', 'tabs', 'compare', 'features', 'strip', 'terminal', 'card', 'command', 'flight'],
+  home: ['patch', 'viewport', 'tabs', 'compare', 'features', 'strip', 'terminal', 'card', 'command', 'flight'],
   docs: ['sidebar', 'contents', 'finder', 'article', 'snippet', 'table', 'connected', 'map', 'pager'],
 };
 const read = path => { const file = new URL(path, here); return existsSync(file) ? readFileSync(file, 'utf8') : ''; };

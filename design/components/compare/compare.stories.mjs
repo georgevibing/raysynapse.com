@@ -8,8 +8,8 @@ export default {title: 'Landing/Comparison', parameters: about(
   ['For two pictures of one size, taken at the same moment from the same camera.', '`compare(figure)` from the client returns `hint()`, which moves the beam once to show that it can.'],
   ['Do not compare different scenes. The beam promises that only one thing changed.', 'Do not call `hint()` more than once.'])};
 const frames = {
-  before: {src: 'media/meridian-d3d12.png', alt: 'A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows', label: 'Windows, Direct3D 12'},
-  after: {src: 'media/meridian-webgpu.png', alt: 'The same frame drawn by WebGPU in a browser', label: 'Browser, WebGPU'},
+  before: {src: 'media/meridian-d3d12.webp', alt: 'A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows', label: 'Windows, Direct3D 12'},
+  after: {src: 'media/meridian-webgpu.webp', alt: 'The same frame drawn by WebGPU in a browser', label: 'Browser, WebGPU'},
   label: 'Slide between the Windows frame and the browser frame', caption: 'Drag the line.'};
 const story = work => live(`<div style="max-width:860px;padding:8px">${markup(frames)}</div>`, root => {
   light(root.querySelector('.pair'), {at: .2});

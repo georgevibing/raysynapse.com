@@ -2,7 +2,7 @@
 
 Every page of [raysynapse.com](https://raysynapse.com/) is made of the parts in this folder. `make storybook` shows each one with its states.
 
-<!-- The idea behind the look is still open. It goes here, in one paragraph, once the owner has decided it. -->
+The idea is light that jumps a gap and brings something to life. On the first screen a real frame hangs on five cables. Push a plug in and light runs up the cable, crosses into the picture and that part of the frame wakes. Everywhere else the same signal runs from what the reader touched to what changed, and the guides sit on lines like connections on a board. The words are node, link and signal. Nothing is drawn as a nerve or a brain.
 
 ## What holds everywhere
 

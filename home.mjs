@@ -15,16 +15,16 @@ import {commands} from './design/components/command/command.mjs';
 // Every picture is a frame from a running player. Say more in a guide, not here.
 const recipes = readdirSync('docs/recipes').filter(file => file.endsWith('.md') && file !== 'index.md').length;
 const draws = [
-  ['Light', 'A sun with soft shadows, hundreds of lamps, fog, reflections and bounce light.', 'docs/sun-shadows/'],
-  ['Image', 'Automatic exposure, HDR screens, bloom and smooth edges.', 'docs/exposure/'],
-  ['Materials', 'Metal, glass, cloth and skin. Write your own surfaces in Slang.', 'docs/shaders/'],
-  ['Characters', 'Skeletons, blending and foot placement. Crowds on the GPU.', 'docs/animation-graph/'],
-  ['Worlds', 'Build levels in Blender. Add terrain, streaming and particles.', 'docs/levels/'],
-  ['Game kit', 'Cameras, sound, text, keyboard, gamepads and touch, with live reload.', 'docs/starter/'],
+  ['Light', 'A sun with soft shadows, hundreds of lamps, fog, reflections and bounce light.', 'docs/sun-shadows/', 'media/parts/light.webp', 'media/parts/light-off.webp'],
+  ['Image', 'Automatic exposure, HDR screens, bloom and smooth edges.', 'docs/exposure/', 'media/parts/image.webp'],
+  ['Materials', 'Metal, glass, cloth and skin. Write your own surfaces in Slang.', 'docs/shaders/', 'media/parts/materials.webp', 'media/parts/materials-off.webp'],
+  ['Characters', 'Skeletons, blending and foot placement. Crowds on the GPU.', 'docs/animation-graph/', 'media/parts/characters.webp'],
+  ['Worlds', 'Build levels in Blender. Add terrain, streaming and particles.', 'docs/levels/', 'media/parts/worlds.webp'],
+  ['Game kit', 'Cameras, sound, text, keyboard, gamepads and touch, with live reload.', 'docs/starter/', 'media/parts/game-kit.webp'],
 ];
 const screens = {
-  before: {src: 'media/meridian-d3d12.png', alt: 'A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows', label: 'Windows, Direct3D 12'},
-  after: {src: 'media/meridian-webgpu.png', alt: 'The same frame drawn by WebGPU in a browser', label: 'Browser, WebGPU'},
+  before: {src: 'media/meridian-d3d12.webp', alt: 'A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows', label: 'Windows, Direct3D 12'},
+  after: {src: 'media/meridian-webgpu.webp', alt: 'The same frame drawn by WebGPU in a browser', label: 'Browser, WebGPU'},
   label: 'Slide between the Windows frame and the browser frame', caption: 'Meridian uses only what every new game gets. Drag the line.'};
 const meridian = {href: '?world=meridian', small: 'media/meridian-small.webp', large: 'media/meridian.webp',
   alt: 'Northern lights and a ringed planet above a glacial fjord', line: 'Blue Meridian. Drawn live in a browser tab. Fly through it.'};
@@ -75,8 +75,7 @@ export function home(website = process.env.UMAMI_WEBSITE_ID || '') {
  ])}) + `
 ${header('./')}
 <main id="main">
-<section id="worlds" class="hero" aria-label="A world drawn by RaySynapse">
-<div class="hero-light" aria-hidden="true"></div>
+<section id="worlds" class="hero" aria-label="A frame drawn by RaySynapse">
 <div class="pitch">
 <h1 class="display">A renderer for real&#8209;time 3D&nbsp;games.</h1>
 <p>RaySynapse is an open-source C++ renderer. Build for Windows, Linux and Android, or share your game with a link.</p>

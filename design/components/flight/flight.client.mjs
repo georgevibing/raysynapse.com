@@ -35,7 +35,6 @@ export function flight(view) {
     history.replaceState(null, '', url);
   };
   async function enter(id = worlds[view.current], name = names[view.current]) {
-    view.endTour();
     const {signal} = session = new AbortController();
     modal.showModal();
     view.update();
@@ -65,7 +64,7 @@ export function flight(view) {
   $('#enter').onclick = () => enter();
   // An address can name a world. Returns whether it did.
   const asked = new URLSearchParams(location.search).get('world'), linked = worlds.indexOf(asked);
-  if (linked !== -1) { view.select(linked); enter(); return true; }
+  if (linked > 0) { view.select(linked); enter(); return true; }
   if (Object.hasOwn(guests, asked)) { enter(asked, guests[asked]); return true; }
   return false;
 }

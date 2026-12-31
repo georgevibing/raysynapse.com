@@ -1,8 +1,11 @@
 import {excite, still} from '../box/box.client.mjs';
+import {patch} from '../patch/patch.client.mjs';
+import {court} from './viewport.mjs';
 
-// The worlds of the first screen. A scene that is not here opens by its address, see flight.client.mjs.
-export const worlds = ['choir', 'heliopause', 'meridian'];
-export const names = ['The Drowned Choir', 'Heliopause', 'Blue Meridian'];
+// The pictures of the first screen: a game that the cables take apart, then the worlds that open as a flight.
+// A scene that is not here opens by its address, see flight.client.mjs.
+export const worlds = ['court', 'choir', 'heliopause', 'meridian'];
+export const names = [court.name, 'The Drowned Choir', 'Heliopause', 'Blue Meridian'];
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 // A short silent preview is welcome only where motion and data are.
 export const canPreview = () => !still.matches && !navigator.connection?.saveData &&
@@ -12,20 +15,18 @@ export const canPreview = () => !still.matches && !navigator.connection?.saveDat
 // The hero element sends "world" when another world is chosen: detail has its index, id and the thumbnail it came from.
 export function viewport({busy = () => false} = {}) {
   const $ = selector => document.querySelector(selector);
-  const hero = $('.hero'), frame = $('.viewport'), screen = $('.screen'), depth = $('.depth'), motion = $('#motion'), name = $('#name');
+  const hero = $('.hero'), frame = $('.viewport'), screen = $('.screen'), depth = $('.depth'), motion = $('#motion'), name = $('#name'), about = $('#about');
+  const dock = $('.dock'), controls = $('.controls'), media = $('.frame').getAttribute('src').replace(/[^/]*$/, '');
+  const cables = patch({frame, court: $('.court'), dock, media, position: court.position});
   const buttons = [...document.querySelectorAll('.thumb')], backgrounds = [...document.querySelectorAll('.back')], previews = new Map();
-  let current = 0, playing = false, inView = true, auto, chosen = false, over = false;
+  let current = 0, playing = false, inView = true, auto, chosen = false;
 
-  // The worlds take turns until the visitor picks one. The turn waits while the page is busy elsewhere.
-  const hold = () => hero.classList.toggle('held', playing || over || !inView || document.hidden || busy() || hero.matches(':focus-within'));
-  const endTour = () => hero.classList.remove('touring');
   function update() {
     const label = (playing ? 'Pause' : 'Play') + ' scene preview', index = current;
     motion.title = label;
     motion.setAttribute('aria-label', label);
     motion.classList.toggle('running', playing);
-    hold();
-    const visible = playing && inView && !document.hidden && !busy();
+    const visible = playing && current > 0 && inView && !document.hidden && !busy();
     for (const [i, clip] of previews) {
       if (!visible || i !== index) clip.pause();
       clip.classList.toggle('show', i === index && clip.readyState >= 2);
@@ -67,6 +68,9 @@ export function viewport({busy = () => false} = {}) {
       backgrounds[i].setAttribute('aria-hidden', i !== current);
     });
     name.textContent = names[current];
+    about.textContent = buttons[current].dataset.about;
+    cables.away(current > 0);
+    controls.classList.toggle('away', !current);
     name.classList.remove('swap');
     void name.offsetWidth;
     name.classList.add('swap');
@@ -87,17 +91,11 @@ export function viewport({busy = () => false} = {}) {
     image.classList.remove('enter');
     if (image === backgrounds[current]) backgrounds.forEach(other => other.classList.toggle('shown', other === image));
   });
-  motion.onclick = () => { chosen = true; endTour(); play(!playing); };
+  motion.onclick = () => { chosen = true; play(!playing); };
   buttons.forEach((button, i) => {
-    button.onclick = () => { endTour(); select(i); };
+    button.onclick = () => select(i);
     button.onpointerenter = button.onfocus = () => loadStill(i);
-    // The line under the current world has run out: show the next one.
-    button.addEventListener('animationend', event => { if (event.pseudoElement === '::after' && hero.classList.contains('touring')) select(i + 1); });
   });
-  frame.addEventListener('pointerenter', () => { over = true; hold(); });
-  frame.addEventListener('pointerleave', () => { over = false; hold(); });
-  hero.addEventListener('focusin', hold);
-  hero.addEventListener('focusout', () => setTimeout(hold));
   still.addEventListener('change', () => { if (still.matches) play(false); });
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); }).observe(frame);
   document.addEventListener('visibilitychange', update);
@@ -113,7 +111,7 @@ export function viewport({busy = () => false} = {}) {
   screen.addEventListener('pointerenter', () => { bounds = screen.getBoundingClientRect(); });
   screen.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return;
-    if (canPreview() && !chosen && !auto) auto = setTimeout(() => play(true), 700);
+    if (current && canPreview() && !chosen && !auto) auto = setTimeout(() => play(true), 700);
     if (!fine.matches || still.matches) return;
     bounds ??= screen.getBoundingClientRect();
     aim(-((event.clientX - bounds.left) / bounds.width - .5) * bounds.width * .034, -((event.clientY - bounds.top) / bounds.height - .5) * bounds.height * .034);
@@ -121,12 +119,11 @@ export function viewport({busy = () => false} = {}) {
   screen.addEventListener('pointerleave', () => aim(0, 0));
   addEventListener('resize', () => { bounds = null; });
 
-  // The arrow keys and a swipe change the world, except in the install box, where they choose a language or scroll a command.
+  // The arrow keys change the picture from the small pictures, and anywhere on the first screen once a world is chosen.
   document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || scrollY > innerHeight / 2) return;
-    if (!['ArrowRight', 'ArrowLeft'].includes(event.key) || event.target.closest?.('.install,input')) return;
+    if (!['ArrowRight', 'ArrowLeft'].includes(event.key) || event.target.closest?.('.install,input') || (!current && !buttons.includes(event.target))) return;
     event.preventDefault();
-    endTour();
     select(current + (event.key === 'ArrowRight' ? 1 : -1));
     if (buttons.includes(document.activeElement)) buttons[current].focus();
   });
@@ -135,10 +132,10 @@ export function viewport({busy = () => false} = {}) {
   frame.addEventListener('touchend', event => {
     if (!start) return;
     const dx = event.changedTouches[0].clientX - start.clientX;
-    if (Math.abs(dx) > Math.max(50, Math.abs(event.changedTouches[0].clientY - start.clientY) * 2)) { endTour(); select(current + (dx < 0 ? 1 : -1)); }
+    if (Math.abs(dx) > Math.max(50, Math.abs(event.changedTouches[0].clientY - start.clientY) * 2)) select(current + (dx < 0 ? 1 : -1));
     start = null;
   });
-  return {hero, frame, select, endTour, update, hold, get current() { return current; },
+  return {hero, frame, cables, select, update, get current() { return current; },
     // The first light has reached the frame: its border forms and the picture comes up. how says where the light arrived.
     light(how) { if (frame.classList.contains('lit')) return Promise.resolve(); frame.classList.add('lit'); return excite(frame, how); }};
 }

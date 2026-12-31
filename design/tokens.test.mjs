@@ -73,7 +73,7 @@ test('every component is built into a page and has a story', () => {
 });
 
 // What lies over a picture stays dark in both themes, so black, white and greys may be written there. A mask has no colour.
-const overPictures = ['viewport', 'card', 'compare', 'strip', 'flight', 'dialog'];
+const overPictures = ['viewport', 'card', 'compare', 'strip', 'flight', 'dialog', 'patch', 'features'];
 test('a component takes its colours, type and corners from the tokens', () => {
   const problems = [];
   for (const [name, text] of styles) {

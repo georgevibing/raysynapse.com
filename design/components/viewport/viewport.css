@@ -1,17 +1,15 @@
 /* The first screen: words on the left, a live frame on the right. The frame and the words are painted at once. */
 .hero{position:relative;isolation:isolate;overflow:clip;margin-top:-68px;min-height:max(100svh,740px);padding:104px var(--s-gutter) 64px;
   display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:center;gap:clamp(40px,5vw,96px)}
-/* The mount for the light of the first screen. Whatever draws there lies behind everything and is never needed to read the page. */
-.hero-light{position:absolute;inset:0;z-index:var(--z-under);pointer-events:none}
-.hero-light>*{position:absolute;inset:0;width:100%;height:100%}
 .pitch{min-width:0}
 .pitch h1{font-size:var(--t-hero)}
 .pitch>p{font-size:var(--t-lead);line-height:1.5;color:var(--quiet);max-width:29em;margin-top:26px;text-wrap:balance}
 .pitch>.actions{margin-top:30px}
 .scene{min-width:0;position:relative;justify-self:end;width:min(100%,1040px)}
 
-.viewport{container-type:inline-size;background:var(--ground)}
-.screen{position:relative;overflow:hidden;aspect-ratio:16/10;max-height:62svh;width:100%;border-radius:calc(var(--bend-box) - 1px) calc(var(--bend-box) - 1px) 0 0;background:#000}
+.scene{container-type:inline-size}
+.viewport{background:var(--ground)}
+.screen{position:relative;overflow:hidden;aspect-ratio:16/10;max-height:62svh;width:100%;border-radius:calc(var(--bend-box) - 1px);background:#000}
 /* The picture is a little larger than its window, so it can lean away from the pointer. */
 .depth{position:absolute;inset:-2%;will-change:transform}
 .back,.preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 45%}
@@ -22,28 +20,20 @@
 @keyframes expose{from{opacity:0;filter:brightness(.3)}}
 .preview{z-index:2;opacity:0;transition:opacity .5s ease;pointer-events:none}
 .preview.show{opacity:1}
-/* Until the first light arrives the frame is dim, never empty. */
-.screen:after{content:"";position:absolute;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none;transition:opacity .7s var(--ease-out)}
-.js .viewport:not(.lit) .screen:after{opacity:.55}
 
-.rail{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 18px;padding:14px 16px 16px;border-top:1px solid var(--line)}
-.now{font-size:13.5px;line-height:1.45;color:var(--quiet);text-wrap:pretty}
+/* The choice of pictures. */
+.rail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 18px;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.now{min-height:4.6em;align-content:center;font-size:13.5px;line-height:1.45;color:var(--quiet);text-wrap:pretty}
 .now strong{display:block;color:var(--ink);font-size:16.5px;font-weight:560;letter-spacing:-.015em}
 .now strong.swap{animation:name .3s var(--ease-out)}
 @keyframes name{from{opacity:0;transform:translateY(5px)}}
-.controls{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px}
-.controls .link{margin-left:auto;font-size:14.5px}
-@container (min-width:800px){.rail{grid-template-columns:auto minmax(0,1fr) auto}.controls{grid-column:auto}.controls .link{margin-left:6px}}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px}
+.rail .link{font-size:14.5px}
 .selection{display:flex;gap:8px}
 .thumb{position:relative;overflow:hidden;border-radius:var(--bend-chip);border:1px solid var(--line);opacity:.66;transition:opacity var(--d-quick) ease,transform var(--d-press) var(--ease-out),border-color var(--d-quick) ease}
 .thumb img{width:66px;height:44px;object-fit:cover}
 .thumb[aria-pressed=true]{opacity:1;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .thumb:active{transform:scale(.96)}
-/* While the worlds take turns, a line under the current one shows how long it stays. */
-.thumb:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--light-6);transform:scaleX(0);transform-origin:0 50%}
-@keyframes wait{to{transform:none}}
-.hero.touring .thumb[aria-pressed=true]:after{animation:wait 9s linear both}
-.hero.touring.held .thumb:after{animation-play-state:paused}
 #motion.running svg:first-child,#motion:not(.running) svg:nth-child(2){display:none}
 @media(hover:hover) and (pointer:fine){.thumb:hover{opacity:1}}
 
@@ -56,14 +46,15 @@
 @media(max-width:560px){
   .pitch h1{font-size:clamp(40px,13vw,58px)}
   .screen{aspect-ratio:4/3}
-  .rail{grid-template-columns:minmax(0,1fr);padding:14px}
-  .selection{display:grid;grid-template-columns:repeat(3,1fr)}
+  .rail{grid-template-columns:minmax(0,1fr) auto}
+  .selection{grid-column:1/-1}
+  .selection{display:grid;grid-template-columns:repeat(4,1fr)}
   .thumb img{width:100%;height:auto;aspect-ratio:108/62}
   .thumb{min-height:44px}
 }
 /* A wide, low window shows the words and the frame side by side without a scroll. */
 @media(min-width:1080px) and (max-height:820px){.hero{min-height:max(100svh,640px);padding-top:92px;padding-bottom:40px}.pitch h1{font-size:clamp(44px,4.7vw,72px)}.pitch>p{margin-top:18px}.pitch>.actions{margin-top:22px}.screen{max-height:52svh}}
-@media(prefers-reduced-motion:reduce){.js .viewport:not(.lit) .screen:after{opacity:0}.back.enter{animation:none}}
+@media(prefers-reduced-motion:reduce){.back.enter{animation:none}}
 
 /* The question about analytics. It is here only when the site is built with it. */
 .usage{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 18px;padding:var(--s-5) var(--s-gutter);border-top:1px solid var(--line);font-size:14.5px;color:var(--quiet)}
