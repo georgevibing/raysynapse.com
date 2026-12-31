@@ -298,6 +298,9 @@ function checkPages() {
 const visible = pages.filter(([group]) => !hiddenGroups.has(group));
 // Text added to a guide when the site is built, so a list never goes stale.
 function appended(id) {
+ // The credits of the renderer are followed by those of the site: its fonts, logos and pictures.
+ if (id === "notices") return "\n\n## This website\n" + readFileSync(own("NOTICES.md"), "utf8").split("\n").slice(1).join("\n").replace(/^## /gm, "### ")
+  .replace(/\]\((?!https?:|#)([^)]+)\)/g, `](${repo}.com/blob/main/$1)`);
  if (id !== "records") return "";
  return "\n\n" + pages.filter(([group]) => group === "Engineering record").map(([, , label, file, , summary]) =>
   `- [${label}](${path.relative("docs", file)})${summary ? ". " + summary : ""}`).join("\n") + "\n";
