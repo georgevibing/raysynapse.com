@@ -8,7 +8,7 @@ export const own = file => resolve(import.meta.dirname, file);
 const beside = own('raysynapse');
 const root = resolve(process.env.RAYSYNAPSE_DIR ?? (existsSync(beside) ? beside : own('..')));
 export const code = (file = '') => {
-  if (!existsSync(resolve(root, 'docs/map.mjs'))) throw new Error(`${root} is not the RaySynapse repository. Fetch it, or set RAYSYNAPSE_DIR to it.`);
+  if (!existsSync(resolve(root, 'docs/map.mjs'))) throw new Error(`${root} is not the RaySynapse repository. Fetch it with pnpm content, or set RAYSYNAPSE_DIR to it.`);
   return resolve(root, file);
 };
 export const load = file => import(pathToFileURL(code(file)).href);

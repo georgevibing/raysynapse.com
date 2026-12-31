@@ -1,7 +1,8 @@
 // Keeps the front page of this repository true: its links, its commands and what an open source project needs.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {test} from 'node:test';
 import {own} from './paths.mjs';
@@ -36,4 +37,13 @@ test('a contributor finds the rules, the conduct, the private report and the for
   assert.match(read('SECURITY.md'), /raysynapse\.com\/security\/advisories\/new/);
   // The car in Salt Flats asks for its author to be named wherever its picture is.
   assert.match(read('NOTICES.md'), /Eric Chadwick[^\n]+CC BY 4\.0/);
+});
+
+test('pnpm leaves every script name to us', () => {
+  // `pnpm get` printed the settings of pnpm and never ran the script that had this name.
+  const {scripts, packageManager} = JSON.parse(read('package.json')), folder = mkdtempSync(join(tmpdir(), 'names-'));
+  try {
+    writeFileSync(join(folder, 'package.json'), JSON.stringify({name: 'names', private: true, packageManager, scripts: Object.fromEntries(Object.keys(scripts).map(name => [name, 'node -p 6*7']))}));
+    for (const name of Object.keys(scripts)) assert.match(execFileSync('pnpm', [name], {cwd: folder, encoding: 'utf8', shell: process.platform === 'win32'}), /^42$/m, `pnpm ${name} runs a command of pnpm. Give the script another name.`);
+  } finally { rmSync(folder, {recursive: true, force: true}); }
 });

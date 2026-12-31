@@ -6,7 +6,7 @@ This repository makes the landing page of [RaySynapse](https://github.com/george
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm get     # the guides and the finished games of the renderer, into raysynapse/
+pnpm content # the guides and the finished games of the renderer, into raysynapse/
 pnpm build   # everything, once
 pnpm serve   # http://127.0.0.1:8080/
 ```
@@ -65,7 +65,7 @@ The [design guide](design/README.md) has the times, the sizes and the way to add
 ## Easy to miss
 
 - `pnpm pages` needs one full build before it.
-- The guides and the games always come from one commit of the renderer. `pnpm get` fetches both.
+- The guides and the games always come from one commit of the renderer. `pnpm content` fetches both.
 - A new component appears only when its name is in [design/bundle.mjs](design/bundle.mjs).
 - Storybook has its own packages and lockfile in `storybook/`. The site never installs them.
 - New fonts, icons and art are named in [NOTICES.md](NOTICES.md).

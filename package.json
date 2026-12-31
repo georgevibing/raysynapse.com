@@ -7,7 +7,7 @@
   "homepage": "https://raysynapse.com/",
   "repository": "github:georgevibing/raysynapse.com",
   "scripts": {
-    "get": "node get.mjs",
+    "content": "node get.mjs",
     "build": "node build.mjs",
     "pages": "node build.mjs --pages",
     "serve": "node raysynapse/tools/serve.mjs 8080 out/site",

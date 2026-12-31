@@ -42,12 +42,12 @@ You need [Node.js 24](https://nodejs.org), [pnpm](https://pnpm.io), Git and the 
 git clone https://github.com/georgevibing/raysynapse.com.git
 cd raysynapse.com
 pnpm install --frozen-lockfile
-pnpm get
+pnpm content
 pnpm build
 pnpm serve
 ```
 
-Open [localhost](http://127.0.0.1:8080/). `pnpm get` fetches the guides and the finished browser games of the renderer into `raysynapse/`. After the first build, `pnpm pages` makes only the pages again and takes about a second.
+Open [localhost](http://127.0.0.1:8080/). `pnpm content` fetches the guides and the finished browser games of the renderer into `raysynapse/`. After the first build, `pnpm pages` makes only the pages again and takes about a second.
 
 ## What is where
 
