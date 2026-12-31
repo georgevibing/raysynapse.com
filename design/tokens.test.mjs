@@ -1,4 +1,4 @@
-// The rules of the design system that a machine can hold. AGENTS.md, "One look" and "Motion has a reason".
+// The rules of the design system that a machine can hold. AGENTS.md says why.
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {test} from 'node:test';

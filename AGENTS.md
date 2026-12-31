@@ -1,28 +1,71 @@
-# Contributor guidance for raysynapse.com
+# Working on raysynapse.com
 
-This repository holds the landing page of RaySynapse, the look of its guides and the tools that build both. Start with the [README](README.md).
+This repository makes the landing page of [RaySynapse](https://github.com/georgevibing/raysynapse) and the pages around its guides. It is a static site: Node writes HTML, CSS and a little script into `out/site`. There is no framework and no server.
 
-## What belongs where
+## Start
 
-- **Here:** the landing page, the design system, the pages around a guide, the search, pictures and films of the site, the privacy page and the workflow that publishes.
-- **In the [renderer's repository](https://github.com/georgevibing/raysynapse):** the text and the pictures of every guide, the [map of the guides](https://github.com/georgevibing/raysynapse/blob/main/docs/map.mjs), the API reference, the recipes, the install commands, the version and the browser games. Its own `AGENTS.md` says how a guide is written. Never copy one of these here.
-- **One door.** Only [paths.mjs](paths.mjs) knows where the renderer's files are. [get.mjs](get.mjs) fetches them. The guides and the games always come from the same commit.
-- **An address never changes.** A page keeps its address for good, because the npm package, the games and other sites link to it.
-- **No secrets.** The workflow needs none, and it must stay that way.
-- **WebGPU only.** Owner decision · 19 December 2026. No WebGL backend or fallback anywhere, the light of the site included. Without WebGPU a box shows a plain line.
+```sh
+pnpm install --frozen-lockfile
+pnpm get     # the guides and the finished games of the renderer, into raysynapse/
+pnpm build   # everything, once
+pnpm serve   # http://127.0.0.1:8080/
+```
 
-## The site keeps one look and tracks nobody
+| While you work | Command |
+| --- | --- |
+| Make only the pages again, in about a second | `pnpm pages` |
+| See each component with its states | `pnpm storybook` |
+| Read the built files for mistakes | `pnpm test` |
+| Open every page in Chromium | `pnpm look`, after `pnpm exec playwright-core install chromium` once |
+| Use your own checkout of the renderer | `RAYSYNAPSE_DIR=../raysynapse pnpm pages` |
 
-**Owner decision · 20 December 2026.** [raysynapse.com](https://raysynapse.com/) is the landing page and the guides. It should feel simple and beautiful, show real frames and lead to a running game. Use `https://raysynapse.com/` in every link. Never write the old `github.io` address in new text.
+## Go to the right place
 
-- **The landing page outline is fixed.** One real frame with the headline, then these sections in this order: One game. Two screens. You keep the game. It draws the frame. Made for agents. Play what it draws. Three commands to a game you can play. Then the shared footer. Do not add, rename or reorder sections. A change to the outline is an owner decision. Make it together with [the site test](site.test.mjs) and say why.
-- **The first screen says how to install it.** Owner decision · 24 December 2026. Under the headline stands one box with the command to copy. TypeScript and npm are chosen when the page opens, and C++ with vcpkg and Conan is one press away. A new binding or package manager is one row in `installs` in [installs.mjs](https://github.com/georgevibing/raysynapse/blob/main/docs/installs.mjs), never a second box. Languages and package managers carry their logos, in the colour of the text. Show only commands that work on a clean machine and that the linked guide shows too.
-- **Few words, plain words.** Write short sentences a newcomer understands. Name what a player or a developer gets, not how it is built. The test limits the word count. When a section is full, link to a guide. Never add release notes, measurements, dates, task IDs, option lists or a second call to action per section.
-- **The agent promise stays true.** The landing page says the project is made for agents. Keep [the agent guide](https://github.com/georgevibing/raysynapse/blob/main/docs/agents.md), `llms.txt`, the JSON answers and the recipes working in the same change that touches them. Show real output only.
-- **Images are real frames.** Use only captures or live scenes from a running player. Say beside the picture when a scene adds its own shaders or uses an experimental path.
-- **One look.** Owner decision · 31 December 2026. The page is plain black or plain white. It follows the reader's system setting, and a switch in the header overrides it. Greys carry no hue. Light is the only colour, and it has two sources. The lamp of the site is [light.mjs](design/light.mjs), which makes every step from faint cobalt to ice and white for the stylesheet and for the shaders. A picture is the other: it lights the edge of its own box and the space round the first frame, in the colours it has. Never pick a colour by hand, never tint the page and never fill an area with light. On black, light glows. On white it is ink on paper, drawn in the deep end of the same lamp. Mona Sans is the voice, light and wide in headlines. Monaspace Neon is for code. Corners share one bend: 14 px for a box, 10 px for a control in it and 6 px for a chip. Text keeps 7:1 on the page and 4.5:1 on every surface, and the outline of a control keeps 3:1. What lies over a picture stays dark in both settings. A gradient is allowed only as light on an edge or as a black scrim that keeps words readable over a picture. Do not add another typeface, a second accent, a grid of feature cards or gradient text. Colours, type, space and times live in [tokens.mjs](design/tokens.mjs) and every part of a page is a component in [design](design/README.md) with a story. `pnpm storybook` shows them all. Reuse a component before you write one, and never write a raw colour in it. Check a change at desktop and phone width, in both settings and with the keyboard.
-- **The first screen takes a frame apart.** Owner decision · 31 December 2026. A real frame of Meridian hangs on five cables: lamps, sky, sun, materials and fog. Each plug brings its part of the picture, and pulling it takes that part away. Every choice of plugs is its own capture from the renderer, never a blend made in the page. Offer a part only when its absence is seen at once. The switch does everything that carrying a plug does, for the keyboard and for touch. The picture leads and the cables stay small. The sun of the scene falls out of the frame in the direction it has there, and only while the sun is plugged in. The live worlds are one press away, and nothing changes by itself once the frame is awake. The look speaks of nodes, links and signals, never of nerves or brains.
-- **Motion has a reason.** Owner decision · 31 December 2026. The site has one gesture: a signal of light. It runs along a link, jumps a small gap, and the box it reaches forms round its border from that point while its content shows. It always runs from what the reader touched to what changed. On the landing page it takes at most 900 ms and plays once for each box. In the guides nothing plays when a page opens, and the signal only answers. A press gives in 110 ms, a menu or a tab takes 160 to 240 ms, and going away is faster than coming. What a key does happens at once. Text that the reader came for never waits and never travels. Animate transform, opacity and clip-path. The line of a signal is the one exception. Give hover effects only to a pointer that hovers. A box under the pointer gets a rim of light in the colours of its picture: it comes in where the pointer did, runs both ways round, meets and goes on round while the pointer stays. A prism shows only at the tip of that light, never as a rainbow. WebGPU draws it, and without WebGPU the box shows a plain line. The focus ring is ink, stands there at once and is never the light. Everything is visible without the script. With reduced motion nothing travels, loops or types. Nothing eases in. No bounce, except where a reader lets go of a handle. No scroll-jacking, no loop that runs off screen, and no library for any of it.
-- **No tracking.** No cookies, no analytics, no advertising and nothing loaded from another server: no remote font, script, badge, picture or embed. Serve every file from the site. The test scans every built page. [The privacy page](guides/privacy.md) must stay true. If a page starts to store or send anything, change the page and the privacy text together, or do not ship it.
-- **Easy to find, for people and for agents.** The landing page says what RaySynapse is in its first sentence. Every page has one `h1`, its own title, a true description of at most 160 characters, a canonical `https://raysynapse.com/` address and structured data that says only what the page says. The build writes `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt` and a Markdown copy of every guide. Never close the site to a search engine or an assistant. Give every picture alt text and its size. Never add words, pages or hidden text only for a search engine.
-- Run `pnpm build` and `pnpm test` after any change to the site.
+| To change | Edit |
+| --- | --- |
+| Words, pictures and order of the landing page | [home.mjs](home.mjs) |
+| A colour, a size, a time | [design/tokens.mjs](design/tokens.mjs), and [design/light.mjs](design/light.mjs) for light |
+| A button, a card, the header, the search | Its folder in [design/components](design/components) |
+| How Markdown becomes a page, the search, `llms.txt` | [docs.mjs](docs.mjs) |
+| The head of every page and the footer | [layout.mjs](layout.mjs) |
+| Where the renderer's files are found | [paths.mjs](paths.mjs), and nowhere else |
+| **The text, the title or the order of a guide, the API, the install commands, a game** | The [renderer's repository](https://github.com/georgevibing/raysynapse). Nothing in `raysynapse/` or `out/` is edited here |
+
+## Work in this order
+
+1. **Look first.** Open the page and Storybook. Most changes are a new state of a component that exists.
+2. **Change one thing.** Take every colour, size and time from the tokens. Write markup that works before its script runs.
+3. **See it.** Run `pnpm pages` and look at a phone and a desktop width, in the light and the dark setting, with the keyboard only and with reduced motion. A change of light or motion is judged moving, not in a still.
+4. **Check it.** Run `pnpm build`, `pnpm test` and `pnpm look`. A new rule that a machine can hold becomes a test.
+5. **Show it.** Before a change of the look or of the landing page's outline, show the owner a picture or a local page and wait for a yes. Small fixes need none.
+
+A push to `main` publishes. If a check fails, the last good site stays. To take a change back, revert its commit and push.
+
+## What the site is
+
+- **Few plain words.** Say what a player or a developer gets, in short sentences that a newcomer understands. The landing page has at most 480 words and one call to action in each section. Detail belongs in a guide.
+- **Real frames.** Every picture and film comes from a running RaySynapse player. Say so beside it when a scene adds its own shaders or is experimental. Never show generated art as a frame, and never show output that a command did not print.
+- **Black, white and light.** The page is plain black or plain white, and its greys have no hue. Light is the only colour. It comes from the lamp in `light.mjs` or from a picture that lights the edge of its own box. No second accent, no tinted ground, no gradient behind text, no rainbow.
+- **Two typefaces.** Mona Sans for words and Monaspace Neon for code.
+- **The first screen is a promise.** It says what RaySynapse is, how to install it in one box, and shows a real frame that five cables take apart. Each choice of plugs is its own capture.
+- **Motion answers.** Something moves because a reader touched it, and it runs from there to what changed. A press takes 110 ms, a menu at most 240 ms and a whole signal at most 900 ms. Nothing plays when a guide opens, nothing loops off screen, and the page never takes over scrolling.
+
+The [design guide](design/README.md) has the times, the sizes and the way to add a component.
+
+## What must never break
+
+- **Everyone can use it.** WCAG 2.2 AA at least. Text keeps 7:1 on the page, a control's outline 3:1. The focus ring is always visible. Everything works without the script, without WebGPU and with reduced motion.
+- **Nobody is tracked.** No cookie, no advertising, no file from another server. The optional count of visits stays off until a reader allows it. If a page starts to store or send anything, [the privacy page](guides/privacy.md) changes in the same commit.
+- **Addresses last.** A page keeps its address for good. The npm package, the games and other sites link to it.
+- **People and assistants find it.** One `h1`, an own title and a true description on every page, a Markdown copy of every guide, and nothing closed in `robots.txt`.
+- **WebGPU only.** No WebGL, not even as a fallback. A shader has bounded loops, one clock, and rests when nothing changes.
+- **It stays light.** No library in the browser. A game or a film loads only when somebody opens it. Give every picture its size and keep it small.
+- **No secrets.** The workflow uses none.
+
+## Easy to miss
+
+- `pnpm pages` needs one full build before it.
+- The guides and the games always come from one commit of the renderer. `pnpm get` fetches both.
+- A new component appears only when its name is in [design/bundle.mjs](design/bundle.mjs).
+- Storybook has its own packages and lockfile in `storybook/`. The site never installs them.
+- New fonts, icons and art are named in [NOTICES.md](NOTICES.md).

@@ -10,7 +10,6 @@ import {code, games, own} from "./paths.mjs";
 
 const base = site;
 const output = "out/site/";
-const rules = [own("AGENTS.md"), code("AGENTS.md")].find(existsSync);
 test("generated pages and headings work at a project subpath", () => {
   const links = [];
   const problems = [];
@@ -192,7 +191,6 @@ test("the starter prerequisites are separate from the native CMake path", async 
   assert.match(start, /href="docs\/distribution\/[^"]*"[^>]*>[^<]*CMake[^<]*<\/a>[^.]*without Node/i);
 });
 
-// AGENTS.md, "The site keeps one look and tracks nobody".
 test("the landing page keeps its sections in order, stays short and links privacy", () => {
   const home = readFileSync(output+"index.html","utf8");
   const page = home.slice(home.indexOf("<header"), home.indexOf("<dialog"));
@@ -221,7 +219,6 @@ test("the first screen offers npm first and C++ beside it, with logos and withou
   assert.equal(box.match(/class="copy"/g).length, 3);
   assert.equal(box.match(/<a class="more" href="docs\//g).length, 3);
   assert.match(css, /label:has\(:checked\)\)\+\.tab\{visibility:inherit/);
-  assert.match(readFileSync(rules,"utf8"), /The first screen says how to install it/);
 });
 test("optional analytics stays on the homepage and no page embeds remote resources", async () => {
   const {home} = await import("./home.mjs");
@@ -245,7 +242,6 @@ test("optional analytics stays on the homepage and no page embeds remote resourc
   for (const promise of ["No cookies", "Umami", "Allow analytics", "Stop analytics"]) assert.ok(privacy.includes(promise), promise);
   assert.match(readFileSync(output+"docs/fog/index.html","utf8"), /href="\.\.\/\.\.\/docs\/privacy\/"/);
 });
-// AGENTS.md, "One look".
 test("the page is black or white, follows the system setting or the switch and has one light", () => {
   const strip = file => readFileSync(output+file,"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
   const base = strip("base.css"), all = base+strip("home.css")+strip("docs.css");
@@ -301,10 +297,6 @@ test("motion is optional, answers a hovering pointer only and uses no library", 
 
 test("the guide map keeps five groups, one plain line per guide and the records out of the sidebar", () => {
   assert.deepEqual(groups.filter(group => !hiddenGroups.has(group)), ["Start","Features","Reference","Examples","Project"]);
-  // The look belongs to the site. The shape of the guides belongs to the renderer, where they are written.
-  assert.ok(readFileSync(rules,"utf8").includes("## The site keeps one look and tracks nobody"));
-  for (const rule of ["## Guides have one shape", "Start, Features, Reference, Examples, Project"])
-    assert.ok(readFileSync(code("AGENTS.md"),"utf8").includes(rule), "The renderer's AGENTS.md states: "+rule);
   const listed = pages.filter(([group]) => !hiddenGroups.has(group));
   for (const [, id, title, , , summary] of listed) {
     assert.ok(title.length <= 32, id+" title is too long for the sidebar");

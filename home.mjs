@@ -12,7 +12,7 @@ import {terminal} from './design/components/terminal/terminal.mjs';
 import {cards} from './design/components/card/card.mjs';
 import {commands} from './design/components/command/command.mjs';
 
-// The landing page. AGENTS.md fixes its sections, its order and its word budget.
+// The landing page. Its sections, their order and its length are held by site.test.mjs.
 // Every picture is a frame from a running player. Say more in a guide, not here.
 const recipes = readdirSync(code('docs/recipes')).filter(file => file.endsWith('.md') && file !== 'index.md').length;
 const draws = [

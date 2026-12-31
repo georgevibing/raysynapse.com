@@ -10,6 +10,6 @@ const list = here => live(`<nav id="chapters" aria-label="Guides" style="display
 export default {title: 'Guides/Sidebar', parameters: about(
   'Every guide by group and section, on one line. The lit node is where you are. A filled quiet node is a guide you have opened, which only your browser knows.',
   ['Open only the group of the current guide.', 'Keep a label short enough for one line. The one plain line about a guide belongs on the map.'],
-  ['Do not store which guides were read.', 'Do not add a group. AGENTS.md fixes the five.'])};
+  ['Do not store which guides were read.', 'Do not add a group. The renderer's map of the guides has five.'])};
 export const InAGuide = {name: 'In a guide', render: () => list(true)};
 export const OnTheMap = {name: 'On the map', parameters: says('On the page of all guides the first group is open.'), render: () => list(false)};
