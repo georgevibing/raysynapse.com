@@ -7,15 +7,16 @@ import {highlight, languages, parts} from './highlight.mjs';
 import {pair, snippet, twins} from './snippet.mjs';
 import {color} from '../../tokens.mjs';
 import {contrast} from '../../light.mjs';
+import {code} from '../../../paths.mjs';
 
 const plain = html => html.replace(/<\/?span[^>]*>/g, '').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 const kinds = (code, language) => parts(code, language).filter(([kind]) => kind).map(([kind, text]) => kind + ' ' + text);
 
-test('every code block in the repository reads exactly as it was written', () => {
-  const files = execFileSync('git', ['ls-files', '-z', '*.md'], {encoding: 'utf8'}).split('\0').filter(Boolean);
+test('every code block of the renderer reads exactly as it was written', () => {
+  const files = execFileSync('git', ['-C', code(), 'ls-files', '-z', '*.md'], {encoding: 'utf8'}).split('\0').filter(Boolean);
   const seen = new Set();
   let blocks = 0;
-  for (const file of files) marked.walkTokens(marked.lexer(readFileSync(file, 'utf8')), token => {
+  for (const file of files) marked.walkTokens(marked.lexer(readFileSync(code(file), 'utf8')), token => {
     if (token.type !== 'code') return;
     const language = (token.lang ?? '').split(/\s/)[0], html = highlight(token.text, language);
     assert.equal(plain(html), token.text, file);

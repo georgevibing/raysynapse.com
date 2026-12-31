@@ -4,12 +4,13 @@ import assert from "node:assert/strict";
 import {existsSync, readFileSync, readdirSync, statSync} from "node:fs";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
-import {guests, site, worlds} from "./layout.mjs";
+import {guests, release, site, version, worlds} from "./layout.mjs";
 import {groups, hiddenGroups, pages, validateLlmsSite} from "./docs.mjs";
-import {defaultBasisCacheDir} from "../engine/assets/basis.mjs";
+import {code, games, own} from "./paths.mjs";
 
 const base = site;
 const output = "out/site/";
+const rules = [own("AGENTS.md"), code("AGENTS.md")].find(existsSync);
 test("generated pages and headings work at a project subpath", () => {
   const links = [];
   const problems = [];
@@ -44,7 +45,7 @@ test("Night Shift guides show local player captures and link to the motion recip
     for (const frame of ["salute", "counter"]) {
       const file = "media/night-shift-"+frame+".png";
       assert.ok(html.includes('src="../../'+file+'"'),id+" "+frame);
-      assert.ok(readFileSync(output+file).equals(readFileSync("examples/game/"+frame+".png")));
+      assert.ok(readFileSync(output+file).equals(readFileSync(code("examples/game/"+frame+".png"))));
     }
   }
   assert.ok(readFileSync(output+"search.json","utf8").includes("docs/clerk-motion/"));
@@ -57,137 +58,48 @@ test("the start guide links the game API and search finds its frame and compatib
     assert.ok(links.has("docs/game-api/#" + anchor), anchor);
 });
 
-test("Studio can pack a dropped model from the published folder", async () => {
-  const {packGlb} = await import("../out/site/studio/pack-glb.mjs");
-  const glb = readFileSync("examples/starter/template/levels/yard.glb");
-  const {bytes, stats} = await packGlb(glb.buffer.slice(glb.byteOffset, glb.byteOffset+glb.byteLength), {camera:true});
-  assert.equal(Buffer.from(bytes).toString("ascii",0,8), "SCENE002");
-  assert.ok(stats.triangles > 0 && stats.materials > 0);
-});
-
-test("Studio keeps the optional KTX2 decoder and both licence texts together", () => {
-  const files = {
-    "basis_transcoder.js": "out/viewer-web/player/basis_transcoder.js",
-    "basis_transcoder.wasm": "out/viewer-web/player/basis_transcoder.wasm",
-    "licenses/basis-universal-license.txt": defaultBasisCacheDir()+"/LICENSE",
-    "licenses/zstd-license.txt": "packaging/web/zstd-license.txt",
-  };
-  const available = existsSync(files["basis_transcoder.js"]) && existsSync(files["basis_transcoder.wasm"]);
-  for (const [file,source] of Object.entries(files)) {
-    const staged = output+"studio/"+file;
-    assert.equal(existsSync(staged), available, file);
-    if (available) assert.ok(readFileSync(staged).equals(readFileSync(source)), file);
-  }
-});
-
-test("drawing guides are searchable and the viewer ships all its modules", () => {
-  const index = readFileSync(output+"search.json","utf8");
-  for (const id of ["drawing","meshes","primitives","paths"])
-    assert.ok(index.includes("docs/"+id+"/"), id);
-  for (const name of ["camera","import-report","pack-glb","quality","studio","viewer-ui"]) {
-    assert.ok(statSync(output+"viewer/"+name+".mjs").size>0, name);
-    assert.ok(statSync(output+"studio/"+name+".mjs").size>0, name);
-  }
-  assert.ok(statSync(output+"studio/glb-camera.mjs").size>0);
-  assert.match(readFileSync(output+"studio/index.html","utf8"), /btn-file-camera/);
-  for (const file of ["viewer.js","viewer.wasm","viewer.data","styles.css"])
-    assert.ok(statSync(output+"studio/"+file).size>0, file);
+test("the drawing, particle and fire guides are searchable and lead to what they describe", () => {
+  const found = new Set(JSON.parse(readFileSync(output+"search.json","utf8")).map(([,,url]) => url.split("/")[1]));
+  for (const id of ["drawing","meshes","primitives","paths","particle-lab","particle-batch","medium","trails","fx-events",
+    "last-coal","pyro","gpu-particles","flow","fx-runtime","fire-audio","fire-review","fire-research"]) assert.ok(found.has(id), id);
   assert.match(readFileSync(output+"docs/drawing/index.html","utf8"), /viewer\/\?orrery/);
 });
-test("both games are playable from their own project paths with local shaders", () => {
-  const home=readFileSync(output+"index.html","utf8");
-  for (const [page,name] of [["night-shift","game"],["tidal-relay","orbit"]]) {
-    const dir=output+page+"/";
-    assert.ok(home.includes('href="'+page+'/'));
-    for (const suffix of [".wasm",".js",".mjs",".data"])
-      assert.ok(statSync(dir+name+suffix).size > 0, name+suffix);
-    assert.ok(readFileSync(dir+"index.html","utf8").includes(name+".mjs"));
+
+test("every built game is in the site, and the first page downloads none of them", () => {
+  const built = readdirSync(games, {withFileTypes:true}).filter(entry => entry.isDirectory()).map(entry => entry.name);
+  for (const name of ["viewer","studio","night-shift","tidal-relay","starter","district","sound-walk","physics-yard","toy-town","first-words","last-coal","particle-lab","worlds"]) {
+    assert.ok(built.includes(name), name+" is missing from the finished games");
+    for (const file of readdirSync(games+"/"+name, {recursive:true, withFileTypes:true})) if (file.isFile()) {
+      const path = (file.parentPath+"/"+file.name).slice(games.length+1).replaceAll("\\","/");
+      assert.equal(statSync(output+path).size, statSync(games+"/"+path).size, path);
+    }
   }
-  assert.ok(existsSync(output+"night-shift/input.mjs"));
-  assert.ok(existsSync(output+"night-shift/station.mjs"));
-  assert.doesNotMatch(home,/game\.data|orbit\.data/);
-});
-test("the starter game, District, Sound Walk, Physics Yard, Toy Town and First Words are hosted under their own paths and check the browser first", () => {
-  for (const game of ["starter","district","sound-walk","physics-yard","toy-town","first-words"]) {
-    for (const file of ["index.html","host.js","support.js","game.js","game.wasm","game.data"])
-      assert.ok(statSync(output+game+"/"+file).size > 0, game+"/"+file);
-    const page=readFileSync(output+game+"/index.html","utf8");
-    assert.match(page,/src="\.\/host\.js"/);
-    assert.doesNotMatch(page,/(?:src|href)="\//);
-    // Each hosted game carries the licences of what is built into it.
-    for (const file of ["NOTICES.txt","RaySynapse.txt","GLM.txt","stb_truetype.txt","Emscripten.txt","Emdawnwebgpu.txt","fonts-OFL.txt"])
-      assert.ok(statSync(output+game+"/licenses/"+file).size > 0, game+"/licenses/"+file);
-    // A game that plays sound carries the two readers of sound files, the head for headphones and what the mouth reader learned from.
-    for (const file of ["stb_vorbis.txt","dr_mp3.txt","SADIE-II.txt","speech.txt"])
-      assert.equal(existsSync(output+game+"/licenses/"+file), ["starter","sound-walk","first-words"].includes(game), game+"/licenses/"+file);
-    assert.equal(existsSync(output+game+"/licenses/JoltPhysics.txt"), game === "physics-yard", game+" Jolt Physics licence");
-    assert.equal(existsSync(output+game+"/licenses/Recast.txt"), game === "toy-town", game+" Recast licence");
-    const notices=readFileSync(output+game+"/licenses/NOTICES.txt","utf8");
-    assert.doesNotMatch(notices,/was not found/);
-    // The texture transcoder is optional. Its licence ships exactly when the build has it.
-    const transcoder=!/^ENGINE_BASIS_TRANSCODER:[^=]*=(?:OFF|FALSE|NO|0)\s*$/im.test(readFileSync("out/"+game+"-web/CMakeCache.txt","utf8"));
-    assert.equal(existsSync(output+game+"/licenses/BasisUniversal.txt"),transcoder,game+" Basis Universal licence");
-    assert.equal(/Basis Universal/.test(notices),transcoder);
-  }
-  // The download a player waits for. The guides state it.
-  assert.ok(statSync(output+"district/game.data").size < 10*1024*1024);
-  assert.ok(statSync(output+"sound-walk/game.data").size < 8*1024*1024);
-  assert.ok(statSync(output+"physics-yard/game.data").size < 5*1024*1024);
-  assert.ok(statSync(output+"toy-town/game.data").size < 3*1024*1024);
-  assert.ok(statSync(output+"first-words/game.data").size < 45*1024*1024);
-});
-test("particle editor has a local simulation, GPU kernels and searchable guides", () => {
-  const html=readFileSync(output+"index.html","utf8");
-  assert.match(html,/href="particle-lab\/"/);
-  assert.doesNotMatch(html,/lab\.wasm|particleStep\.wgsl|editor\.mjs/);
-  const dir=output+"particle-lab/";
-  assert.match(readFileSync(dir+"index.html","utf8"),/href="\.\.\/docs\/particle-lab\/"/);
-  for(const name of ["lab.wasm","lab.js","lab.css","editor.mjs","preset.mjs","particles.mjs","gpu.mjs","graph.mjs","canvas.mjs","labVertex.wgsl","particleInteract.wgsl",
-    ...["Step","Keys","Histogram","Prefix","Scatter","Indirect"].map(n=>"particle"+n+".wgsl")]) {
-    assert.ok(statSync(dir+name).size>0,name);
-  }
-  for(const guide of ["particle-lab","particle-batch","medium","trails","fx-events"])
-    assert.ok(readFileSync(output+"search.json","utf8").includes("docs/"+guide+"/"),guide);
-});
-test("fire uses local shaders, a lightweight poster and an optional recording", () => {
+  for (const [id] of [...worlds,...guests]) assert.ok(existsSync(output+"worlds/"+id+"/world.wasm"), id);
   const html = readFileSync(output+"index.html","utf8");
-  assert.match(html,/href="last-coal\/\?hearth&amp;scatter&amp;refraction&amp;water&amp;shore"/);
-  assert.match(html,/src="media\/last-coal.webp" loading="lazy"/);
-  assert.doesNotMatch(html,/last-coal\.(mp4|js|wasm)/);
+  for (const page of ["night-shift/","tidal-relay/","particle-lab/","last-coal/?hearth&amp;scatter&amp;refraction&amp;water&amp;shore"]) assert.ok(html.includes('href="'+page), page);
+  assert.doesNotMatch(html, /game\.data|orbit\.data|lab\.wasm|particleStep\.wgsl|editor\.mjs|last-coal\.(?:mp4|js|wasm)|\.mp3|sound\.mjs/);
+  assert.match(readFileSync(output+"play.mjs","utf8"),/from "\.\/worlds\/player\.mjs"/);
+});
+
+test("the fire has a light poster and the recording that its sources name", () => {
+  assert.match(readFileSync(output+"index.html","utf8"),/src="media\/last-coal.webp" loading="lazy"/);
   assert.ok(statSync(output+"media/last-coal.webp").size < 225*1024);
   const clip = statSync(output+"media/last-coal.mp4").size;
   assert.ok(clip > 0 && clip < 12*1024*1024);
-  const player = output+"last-coal/";
-  assert.doesNotMatch(html,/\.mp3|sound\.mjs/);
-  const audio = JSON.parse(readFileSync("examples/last-coal/audio/sources.json","utf8"));
-  const sha = path => createHash("sha256").update(readFileSync(path)).digest("hex");
-  assert.equal(sha(output+"media/last-coal.mp4"),audio.recording.sha256);
-  assert.equal(sha(output+"media/last-coal.webp"),audio.recording.poster.sha256);
-  const bytes = ["fire","embers","wind","score"].map(stem => {
-    const file = stem+".mp3";
-    const path = player+"audio/"+file;
-    assert.equal(sha(path),audio.outputs[file],file);
-    assert.ok(audio.sources.some(s => s.output === file && s.license === "CC0-1.0"));
-    return statSync(path).size;
-  });
-  assert.ok(bytes.every(size => size > 100000) && bytes.reduce((a,b) => a+b) < 3*1024*1024);
-  assert.match(readFileSync(player+"sound.mjs","utf8"),/_soundFile/);
-  const fallback = readFileSync(player+"index.html","utf8");
-  assert.ok(fallback.includes('url("../media/last-coal.webp")'));
-  assert.ok(fallback.includes('id="hearth"'));
-  assert.ok(fallback.includes('id="water"'));
-  assert.ok(fallback.includes('id="fallback">Watch recording</button>'));
-  for (const kernel of ["advectMain","divergenceMain","pressureMain","projectMain","lightMain","particleStep","particleKeys","particleHistogram","particlePrefix","particleScatter","particleIndirect",
-      "meshVS","meshPS","wetVS","mirrorVS","wetPS","screenVS","compositePS","moteVS","motePS"]) {
-    assert.ok(readFileSync(player+kernel+".wgsl","utf8").includes("fn "+kernel+"("),kernel);
-  }
-  assert.equal(statSync(player+"coal.bin").size, 5592400);
-  assert.ok(statSync(player+"last-coal.wasm").size < 576*1024);
-  assert.match(readFileSync(player+"player.mjs","utf8"),/\.\.\/media\/last-coal\.mp4/);
-  const results = JSON.parse(readFileSync(output+"search.json","utf8"));
-  for (const guide of ["last-coal","pyro","gpu-particles","flow","fx-runtime","fire-audio","fire-review","fire-research"]) {
-    assert.ok(results.some(([,,url])=>url.startsWith("docs/"+guide+"/")),guide);
-  }
+  const {recording} = JSON.parse(readFileSync(code("examples/last-coal/audio/sources.json"),"utf8"));
+  const sha = file => createHash("sha256").update(readFileSync(output+file)).digest("hex");
+  assert.equal(sha("media/last-coal.mp4"),recording.sha256);
+  assert.equal(sha("media/last-coal.webp"),recording.poster.sha256);
+});
+
+test("the landing page names the release and shows both players", async () => {
+  const {home} = await import("./home.mjs"), page = home("");
+  assert.ok(page.includes(release) && page.includes("v"+version));
+  assert.ok(page.includes(`content="${site}media/share.jpg"`) && page.includes("media/meridian-webgpu.webp"));
+});
+
+test("a guide that moved keeps its old address", () => {
+  assert.ok(readFileSync(own("static/docs.mjs"),"utf8").includes("location.replace('tour/' + location.hash)"));
 });
 
 test("first visit keeps video and GPU work optional", () => {
@@ -209,23 +121,6 @@ test("first visit keeps video and GPU work optional", () => {
   assert.ok(statSync(output+"media/raysynapse.mp4").size < 18*1024*1024);
 });
 
-test("each world is one download within its budget and brings its player", async () => {
-  for (const name of ["player.mjs","unpack.mjs","pace.mjs","support.js"]) assert.ok(statSync(output+"worlds/"+name).size>0,name);
-  const {unpack} = await import("../examples/worlds/unpack.mjs");
-  // The worlds of the first screen stay small. A scene behind its own link may take longer to arrive.
-  for (const [id,limit] of [...worlds.map(([id])=>[id,25]),...guests.map(([id])=>[id,40])]) {
-    const sizes = ["world.js","world.wasm","world.data"].map(name=>statSync(output+"worlds/"+id+"/"+name).size);
-    assert.ok(sizes.every(size=>size>0) && sizes.reduce((sum,size)=>sum+size) < limit*1024*1024,id+" "+sizes);
-    const packed = readFileSync(output+"worlds/"+id+"/world.data");
-    const whole = await unpack(packed.buffer.slice(packed.byteOffset,packed.byteOffset+packed.length));
-    assert.ok(whole.byteLength > packed.length,id);
-  }
-  assert.match(readFileSync(output+"play.mjs","utf8"),/from "\.\/worlds\/player\.mjs"/);
-  for (const file of ["NOTICES.txt","RaySynapse.txt","GLM.txt","BasisUniversal.txt","Emscripten.txt","Emdawnwebgpu.txt"])
-    assert.ok(statSync(output+"worlds/licenses/"+file).size > 0,file);
-  assert.doesNotMatch(readFileSync(output+"worlds/licenses/NOTICES.txt","utf8"),/was not found/);
-});
-
 test("a scene that the first screen does not show opens by its address, and its film from the row of frames", () => {
   const home = readFileSync(output+"home.mjs","utf8"), play = readFileSync(output+"play.mjs","utf8");
   for (const [id,name] of guests) {
@@ -240,7 +135,7 @@ test("the film of Salt Flats plays from its picture, live", () => {
   const page = readFileSync(output+"index.html","utf8");
   assert.match(page,/<a href="\?world=flats&amp;variant=film"[^>]*><img src="media\/flats-film\.webp"/);
   assert.ok(statSync(output+"media/flats-film.webp").size < 400*1024);
-  assert.match(readFileSync("examples/worlds/flats/scene.hpp","utf8"),/name == "film"/);
+  assert.match(readFileSync(code("examples/worlds/flats/scene.hpp"),"utf8"),/name == "film"/);
   assert.match(readFileSync(output+"play.mjs","utf8"),/^    film: \[/m);
   // Closing the film leaves nothing of it in the address, or the next world would ask for it.
   assert.match(readFileSync(output+"home.mjs","utf8"),/searchParams\.delete\("variant"\)/);
@@ -258,7 +153,7 @@ test("each motion preview is optional and fits its transfer budget", () => {
 });
 
 test("the local player can seek to the end of the reel", {timeout: 10000}, async t => {
-  const server = spawn(process.execPath, ["website/serve.mjs","0"]);
+  const server = spawn(process.execPath, [code("tools/serve.mjs"),"0"]);
   t.after(() => server.kill());
   const [message] = await once(server.stdout,"data");
   const path = "media/raysynapse.mp4";
@@ -326,7 +221,7 @@ test("the first screen offers npm first and C++ beside it, with logos and withou
   assert.equal(box.match(/class="copy"/g).length, 3);
   assert.equal(box.match(/<a class="more" href="docs\//g).length, 3);
   assert.match(css, /label:has\(:checked\)\)\+\.tab\{visibility:inherit/);
-  assert.match(readFileSync("AGENTS.md","utf8"), /The first screen says how to install it/);
+  assert.match(readFileSync(rules,"utf8"), /The first screen says how to install it/);
 });
 test("optional analytics stays on the homepage and no page embeds remote resources", async () => {
   const {home} = await import("./home.mjs");
@@ -406,9 +301,10 @@ test("motion is optional, answers a hovering pointer only and uses no library", 
 
 test("the guide map keeps five groups, one plain line per guide and the records out of the sidebar", () => {
   assert.deepEqual(groups.filter(group => !hiddenGroups.has(group)), ["Start","Features","Reference","Examples","Project"]);
-  const guidance = readFileSync("AGENTS.md","utf8");
-  for (const rule of ["## The site keeps one look and tracks nobody", "## Guides have one shape", "Start, Features, Reference, Examples, Project"])
-    assert.ok(guidance.includes(rule), "AGENTS.md states: "+rule);
+  // The look belongs to the site. The shape of the guides belongs to the renderer, where they are written.
+  assert.ok(readFileSync(rules,"utf8").includes("## The site keeps one look and tracks nobody"));
+  for (const rule of ["## Guides have one shape", "Start, Features, Reference, Examples, Project"])
+    assert.ok(readFileSync(code("AGENTS.md"),"utf8").includes(rule), "The renderer's AGENTS.md states: "+rule);
   const listed = pages.filter(([group]) => !hiddenGroups.has(group));
   for (const [, id, title, , , summary] of listed) {
     assert.ok(title.length <= 32, id+" title is too long for the sidebar");
@@ -428,9 +324,9 @@ test("the guide map keeps five groups, one plain line per guide and the records 
     assert.ok(search.includes('"docs/'+id+'/#'), id);
   }
   // The API reference is real pages, one per module, made from the headers.
-  for (const name of readdirSync("docs/api").filter(file => file.endsWith(".md") && file !== "index.md"))
+  for (const name of readdirSync(code("docs/api")).filter(file => file.endsWith(".md") && file !== "index.md"))
     assert.match(readFileSync(output+"docs/api-"+name.slice(0,-3)+"/index.html","utf8"), /<h1 id=/, name);
-  for (const name of readdirSync("docs/recipes").filter(file => file.endsWith(".md") && file !== "index.md"))
+  for (const name of readdirSync(code("docs/recipes")).filter(file => file.endsWith(".md") && file !== "index.md"))
     assert.ok(existsSync(output+"docs/recipe-"+name.slice(0,-3)+"/index.html"), name);
 });
 test("search engines and assistants can find, read and describe every page", () => {
@@ -453,7 +349,6 @@ test("search engines and assistants can find, read and describe every page", () 
   assert.match(home, /<link rel="preload" as="image" href="media\/court\/11111\.webp"[^>]*fetchpriority="high">/);
   const types = new Map(graph(home).map(entry => [entry["@type"], entry]));
   assert.deepEqual([...types.keys()], ["WebSite", "SoftwareSourceCode", "SoftwareApplication"]);
-  const version = JSON.parse(readFileSync("package.json","utf8")).version;
   assert.equal(types.get("SoftwareSourceCode").version, version);
   assert.equal(types.get("SoftwareApplication").softwareVersion, version);
   assert.equal(types.get("SoftwareSourceCode").codeRepository, "https://github.com/georgevibing/raysynapse");

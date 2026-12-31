@@ -4,6 +4,7 @@ import {test} from "node:test";
 import {Cable} from "./cable.mjs";
 import {code, source} from "./patch.mjs";
 import {court} from "../viewport/viewport.mjs";
+import {own} from "../../../paths.mjs";
 
 const run = (cable, seconds, frame = 1 / 60) => { for (let t = 0; t < seconds; t += frame) cable.advance(frame); return cable; };
 const from = [100, 0], jack = [120, 100];
@@ -39,7 +40,7 @@ test("it stays whole at any frame rate and through a long pause", () => {
 });
 
 test("there is a real frame for every choice of plugs, in two sizes and within its budget", () => {
-  const every = court.parts.length, folder = "website/media/" + court.folder;
+  const every = court.parts.length, folder = own("media") + "/" + court.folder;
   assert.deepEqual(court.parts.map(([, digit]) => digit).sort(), [...Array(every).keys()]);
   for (let bits = 0; bits < 2 ** every; bits++) {
     const name = code(new Set([...Array(every).keys()].filter(digit => bits >> digit & 1)), every);

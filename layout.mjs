@@ -1,4 +1,7 @@
-import metadata from '../package.json' with {type: 'json'};
+import {readFileSync} from 'node:fs';
+import {code} from './paths.mjs';
+
+const metadata = JSON.parse(readFileSync(code('package.json'), 'utf8'));
 export const repo = metadata.repository.replace(/^github:/, 'https://github.com/');
 export const version = metadata.version;
 export const release = repo + '/releases/tag/v' + version;
