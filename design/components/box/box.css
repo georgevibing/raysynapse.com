@@ -1,0 +1,19 @@
+/* A box rests behind a quiet border. A signal that reaches it runs both ways round
+   the border and closes on the far side, and then what is inside comes up. See box.client.mjs. */
+.box{position:relative;border:1px solid var(--line);border-radius:var(--bend-box);background:var(--ground)}
+.box.raised{background:var(--raised)}
+/* The trace lies over the border. The script adds it and takes it away. */
+.trace{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none;z-index:var(--z-over)}
+.trace rect{fill:none;stroke-linecap:round}
+.trace .halo{stroke:var(--glow);stroke-width:7;opacity:.34}
+.trace .core{stroke:var(--hot);stroke-width:1.6}
+/* A border close to the pointer picks up its light. near.client.mjs sets the place. */
+[data-near]{--x:-400px;--y:-400px}
+[data-near]:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:var(--z-over);opacity:0;transition:opacity var(--d-move) ease;
+  background:radial-gradient(180px circle at var(--x) var(--y),var(--signal),transparent 72%);
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(hover:hover) and (pointer:fine){[data-near].near:before{opacity:1}}
+/* Content waits for its signal only when the script is there to send one. */
+.js [data-synapse]:not(.lit)>.inside{opacity:0}
+.js [data-synapse].lit>.inside{opacity:1;transition:opacity var(--d-form) var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.js [data-synapse]:not(.lit)>.inside{opacity:1}.trace{display:none}}

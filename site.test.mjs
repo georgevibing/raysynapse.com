@@ -193,6 +193,12 @@ test("fire uses local shaders, a lightweight poster and an optional recording", 
 test("first visit keeps video and GPU work optional", () => {
   const html = readFileSync(output+"index.html","utf8");
   assert.doesNotMatch(html,/<video[^>]+src=|<script[^>]+src="[^"]*play.mjs/);
+  // A flight, its player and its world load when somebody enters. Light behind the first screen may use the GPU, but it never holds up the page.
+  const script = readFileSync(output+"home.mjs","utf8");
+  assert.match(script, /import\("\.\/play\.mjs"\)/);
+  assert.doesNotMatch(script, /^import [^\n]*play\.mjs/m);
+  assert.doesNotMatch(html, /<link[^>]+rel="(?:module)?preload"[^>]+(?:\.mjs|\.wasm|\.wgsl|\.data)"/);
+  assert.doesNotMatch(html, /<script(?![^>]*type="(?:module|application\/ld\+json)")[^>]*src=/);
   assert.match(html,/preload="none"/);
   assert.ok(statSync(output+"media/share.jpg").size < 300*1024);
   for(const [id] of worlds) {
@@ -345,44 +351,58 @@ test("optional analytics stays on the homepage and no page embeds remote resourc
   assert.match(readFileSync(output+"docs/fog/index.html","utf8"), /href="\.\.\/\.\.\/docs\/privacy\/"/);
 });
 // AGENTS.md, "One look".
-test("the ground is black or white, follows the system setting and carries no gradient", () => {
+test("the page is black or white, follows the system setting or the switch and has one light", () => {
   const strip = file => readFileSync(output+file,"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
   const base = strip("base.css"), all = base+strip("home.css")+strip("docs.css");
-  // Neutral tokens only: a hue would tint the ground.
   assert.doesNotMatch(all, /oklch\(|hsl\(|--hue|data-world/);
-  const tokens = [...base.matchAll(/--(water|deep|shoal|pit|chalk|mist|line|soft|veil):(#[0-9a-f]+)/g)];
-  assert.ok(tokens.length >= 27);
-  for (const [, name, value] of tokens) {
-    const hex = value.length < 6 ? value[1].repeat(2)+value[2].repeat(2)+value[3].repeat(2) : value.slice(1,7);
-    assert.ok(hex.slice(0,2) === hex.slice(2,4) && hex.slice(2,4) === hex.slice(4,6), "--"+name+" "+value+" is not a neutral grey");
+  // Neutral tokens only: a hue would tint the page. website/design/tokens.test.mjs holds the contrast.
+  assert.match(base, /:root\{color-scheme:light dark;/);
+  const greys = [...base.matchAll(/--(ground|raised|lifted|ink|quiet|edge|line):light-dark\((#[0-9a-f]{6}),(#[0-9a-f]{6})\)/g)];
+  assert.equal(greys.length, 7);
+  for (const [, name, ...pair] of greys) for (const value of pair)
+    assert.ok(value.slice(1,3) === value.slice(3,5) && value.slice(3,5) === value.slice(5,7), "--"+name+" "+value+" is not a neutral grey");
+  assert.match(base, /--ground:light-dark\(#ffffff,#000000\)/);
+  // The switch wins over the system, on every page and before the first paint.
+  assert.match(base, /:root\[data-theme=light\]\{color-scheme:light\}/);
+  assert.match(base, /:root\[data-theme=dark\],\.dark\{color-scheme:dark\}/);
+  for (const page of ["index.html", "docs/index.html", "docs/fog/index.html"]) {
+    const html = readFileSync(output+page,"utf8"), top = html.slice(0, html.indexOf("</head>"));
+    assert.match(top, /localStorage\.(?:theme|getItem\(["']theme["']\))/, page+" sets the chosen theme before it is painted");
+    assert.match(html, /<button class="[^"]*\btheme\b[^"]*"[^>]*hidden/, page+" has the switch, which waits for its script");
   }
-  assert.match(base, /:root\{color-scheme:dark;\s*--water:#000;/);
-  assert.match(base, /@media\(prefers-color-scheme:light\)\{:root\{color-scheme:light;\s*--water:#fff;/);
-  // A section, the page and the footer are a flat colour.
+  assert.match(readFileSync(output+"docs/privacy/index.html","utf8"), /\b(?:light|dark|theme)\b[\s\S]{0,400}\bdevice\b/i, "The privacy page names the stored theme");
+  // A section, the page and the footer are a flat colour. A gradient is a mask, light on an edge or the scrim of a picture.
   for (const [, selector, body] of all.matchAll(/([^{}]+)\{([^{}]*)\}/g))
-    if (/gradient\(/.test(body)) assert.match(selector, /:after|:before|\.frames span|\.link|\.more/, "a gradient sits behind content: "+selector.trim());
+    if (/gradient\(/.test(body.replace(/mask(?:-image)?:[^;]*/g, ""))) assert.match(selector, /:after|:before|\.about/, "a gradient sits behind content: "+selector.trim());
+  // Two typefaces, both from this site.
+  assert.deepEqual([...new Set([...base.matchAll(/url\(([^)]+\.woff2)\)/g)].map(match => match[1]))].sort(), ["mona.woff2", "neon.woff2"]);
+  for (const font of ["mona", "neon"]) assert.ok(statSync(output+font+".woff2").size < 140*1024 && statSync(output+font+"-license.txt").size > 1000, font);
   assert.match(readFileSync(output+"index.html","utf8"), /Made by <a href="https:\/\/x\.com\/georgevibing"/);
   assert.match(readFileSync(output+"docs/index.html","utf8"), /Made by <a href="https:\/\/x\.com\/georgevibing"/);
 });
-// AGENTS.md, "Motion has a reason".
-test("landing motion is optional, answers a hovering pointer only and uses no library", () => {
-  const css = (readFileSync(output+"home.css","utf8")+readFileSync(output+"base.css","utf8")).replace(/\/\*[\s\S]*?\*\//g,"");
-  const script = readFileSync(output+"home.mjs","utf8");
+
+test("motion is optional, answers a hovering pointer only and uses no library", () => {
+  const css = ["home.css","base.css","docs.css"].map(file => readFileSync(output+file,"utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g,"");
+  const script = readFileSync(output+"home.mjs","utf8"), guide = readFileSync(output+"docs.mjs","utf8");
   // Nothing is hidden unless the script has run and can show it again.
   for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
-    if (selector.includes("[data-reveal") && /opacity:0|scaleX\(0\)/.test(body)) assert.ok(selector.trim().startsWith(".js "), selector);
+    if (/\[data-(?:reveal|synapse|signal)|:not\(\.lit\)/.test(selector) && /opacity:0(?![.\d])|scaleX\(0\)|visibility:hidden/.test(body))
+      for (const one of selector.split(",")) assert.ok(one.trim().startsWith(".js "), selector);
   assert.match(script, /document\.documentElement\.classList\.add\("js"\)/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
-  assert.match(script, /prefers-reduced-motion: reduce/);
+  for (const text of [script, guide]) assert.match(text, /prefers-reduced-motion: reduce/);
   // Hover effects sit inside the block for a pointer that hovers.
   const rest = css.replace(/@media\(hover:hover\) and \(pointer:fine\)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
   assert.doesNotMatch(rest, /:hover/);
   assert.doesNotMatch(css, /transition:all|ease-in(?!-out)|bounce|elastic/);
-  assert.doesNotMatch(script, /from "(?!\.\/)|gsap|framer|"wheel"/);
+  for (const text of [script, guide]) assert.doesNotMatch(text, /from "(?!\.\/)|gsap|framer|"wheel"/);
   // The worlds take turns only where motion and data are welcome.
-  assert.match(script, /canPreview\(\)\) \{ hero\.classList\.add\("touring"\)/);
+  assert.match(script, /canPreview\(\)\) \{\s*hero\d*\.classList\.add\("touring"\)/);
+  // Search has a key with Ctrl or Cmd. A single letter would fire while somebody dictates.
+  assert.match(guide, /key\.toLowerCase\(\) === "k" && \(event\.metaKey \|\| event\.ctrlKey\)/);
+  assert.doesNotMatch(guide, /key === "\/"/);
 });
-// AGENTS.md, "Guides have one shape".
+
 test("the guide map keeps five groups, one plain line per guide and the records out of the sidebar", () => {
   assert.deepEqual(groups.filter(group => !hiddenGroups.has(group)), ["Start","Features","Reference","Examples","Project"]);
   const guidance = readFileSync("AGENTS.md","utf8");

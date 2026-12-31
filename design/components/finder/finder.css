@@ -1,0 +1,35 @@
+#finder{width:min(660px,calc(100vw - 32px));max-height:min(660px,calc(100dvh - 96px));margin:72px auto auto;overflow:hidden}
+#finder[open]{display:flex;flex-direction:column}
+#finder.now,#finder.now::backdrop{transition:none}
+.ask{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-bottom:1px solid var(--line)}
+.ask>svg{width:18px;height:18px;color:var(--quiet)}
+.ask input{flex:1;min-width:0;height:48px;padding:0;background:none;border:0;outline:none;font-size:18px}
+/* The field has no frame of its own, so the line under it shows where the typing goes. */
+.ask:has(input:focus-visible){border-color:var(--signal)}
+.ask input::placeholder{color:var(--quiet);opacity:1}
+.ask .circle{border-color:transparent}
+#found{overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+/* A guide has a node. The sections found in it hang on its line. */
+#found :is(a,p){position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;min-height:40px;padding:7px 12px;border-radius:var(--bend-control);scroll-margin:8px}
+#found :is(.page,p){font-weight:560}
+#found p{color:var(--quiet)}
+#found .section{min-height:34px;padding-block:5px;font-size:15px}
+/* A type in the API carries its whole explanation. One line of it is enough to choose. */
+#found .section span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#found small{margin-left:10px;font-size:13px;font-weight:400;color:var(--quiet)}
+#found .section .node{--node:5px;margin-left:1px}
+#found [role=group]:not(:first-child){margin-top:4px}
+#found .section:before{content:"";position:absolute;left:15px;top:-50%;height:100%;width:1px;background:var(--line)}
+#found mark{background:none;color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:2px;text-underline-offset:.24em}
+#found [aria-selected=true]{background:var(--lifted)}
+#found [aria-selected=true] .node{border-color:var(--signal);background:var(--signal)}
+.none{padding:34px 24px 38px;text-align:center;color:var(--quiet)}
+.none p:first-child{color:var(--ink);font-weight:560;margin-bottom:4px}
+.keys{display:flex;gap:20px;padding:10px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+.keys span{display:inline-flex;align-items:center;gap:5px}
+@media(max-width:820px){
+  #finder{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+  .keys{display:none}#found{flex:1}
+  #found a{min-height:46px}
+}
+@media(forced-colors:active){#found [aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}}

@@ -1,0 +1,24 @@
+#chapters{position:sticky;top:69px;align-self:start;height:calc(100dvh - 69px);overflow:auto;overscroll-behavior:contain;padding:28px 12px 56px 4px;font-size:14.5px;line-height:1.35;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#chapters a{position:relative;display:flex;align-items:center;gap:13px;min-height:33px;padding:5px 8px 5px 0;color:var(--quiet);border-radius:var(--bend-chip)}
+#chapters [aria-current]{color:var(--ink);font-weight:580}
+#chapters .all{margin-bottom:8px;color:var(--ink);font-weight:580}
+#chapters details{border-top:1px solid var(--line)}
+#chapters summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-right:8px;font-size:15px;font-weight:580;cursor:pointer;list-style:none;border-radius:var(--bend-chip)}
+#chapters summary::-webkit-details-marker{display:none}
+#chapters summary:after{content:"";width:6px;height:6px;margin-right:4px;border:solid var(--quiet);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform var(--d-quick) var(--ease-out)}
+#chapters details[open]>summary:after{transform:rotate(45deg)}
+#chapters .wire{margin-bottom:16px}
+#chapters p{padding:14px 0 5px 20px;font-size:12.5px;font-weight:560;color:var(--quiet)}
+#chapters p:first-child{padding-top:4px}
+/* The browser knows which guides you have opened and fills their nodes. The page cannot find out. */
+#chapters a:not([aria-current]):visited .node{background-color:var(--edge)}
+@media(hover:hover) and (pointer:fine){#chapters a:hover,#chapters summary:hover{color:var(--ink)}#chapters a:not([aria-current]):hover .node{border-color:var(--ink)}}
+@media(max-width:820px){
+  #chapters{display:none;position:fixed;inset:63px 0 0;z-index:var(--z-sticky);height:auto;background:var(--ground);padding:16px var(--s-gutter) 72px;font-size:16px}
+  #chapters.open{display:block}
+  #chapters a{min-height:44px}#chapters summary{min-height:52px;font-size:17px}
+  :root:has(#chapters.open){overflow:hidden}
+  /* The same button closes the sheet, so its two lines cross. */
+  #nav{margin-right:6px}
+  #nav[aria-expanded=true] svg path{d:path('M5 5l14 14M5 19 19 5')}
+}

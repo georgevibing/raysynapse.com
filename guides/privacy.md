@@ -15,6 +15,8 @@ The guides, games and viewer do not send these events. Fonts, pictures, videos a
 ## What stays on your device
 
 - **Your models.** A model you drop into the [viewer](../../examples/model-viewer/README.md) is read by your browser. It is never uploaded.
+- **Light or dark.** The site follows your system. If you use the light switch, your browser keeps your choice, light or dark, in its storage under the name `theme`. It is written only when you use the switch. It never leaves your device, and switching back to what your system asks for removes it.
+- **Guides you have read.** The list of guides fills in the ones you have opened. Your browser does this from its own history, which the site cannot read. The place where you left the list travels to the next guide in the history of that tab and is gone when you close it.
 - **Saves and settings.** A game may keep a save or a setting in your browser's storage. It stays on your device. Clear the site data in your browser to remove it.
 
 ## Who hosts the site

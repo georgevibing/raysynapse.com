@@ -1,0 +1,25 @@
+/* A table keeps whole words and its own frame. On a narrow screen it scrolls there, and its first column stays in place. */
+.table{margin:26px 0;border:1px solid var(--line);border-radius:var(--bend-box);background:var(--ground);overflow:clip;overflow-wrap:normal}
+.table>.fades{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;outline:none}
+.table:has(>:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.table table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.table :is(th,td){text-align:left;vertical-align:top;padding:12px 16px;min-width:5.5em}
+.table td{border-top:1px solid var(--line)}
+/* The header row, with its empty corner if it has one. */
+.table thead :is(th,td){border-top:0;padding-block:11px;font-size:13.5px;font-weight:560;color:var(--quiet);vertical-align:bottom;background:var(--raised)}
+.table td:first-child{font-weight:520}
+.table td code{white-space:nowrap}
+/* The first column stays while the rest passes under it. table.client.mjs sets this only when it leaves room. */
+.table .pinned :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--ground);border-right:1px solid var(--line)}
+.table .pinned thead :is(th,td):first-child{background:var(--raised)}
+.table .fades.pinned{--before:0px!important}
+@media(hover:hover) and (pointer:fine){.table tbody tr:hover td{background:var(--raised)}}
+@media(max-width:720px){
+  .table :is(th,td){padding:11px 13px}
+  .table table{font-size:14.5px}
+  .table td{min-width:7.5em}
+  .table td:first-child{min-width:6.5em}
+}
+/* Prose in a cell needs room to be read. A long row of narrow columns scrolls instead. */
+@media(max-width:720px){.table td:not(:first-child):nth-last-child(-n+2){min-width:11em}}
+@media print{.table>.fades{overflow:visible;mask-image:none}}

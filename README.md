@@ -17,6 +17,32 @@ Open [Studio](http://127.0.0.1:8080/studio/) and drop [the starter yard](../exam
 
 For GLBs with KTX2 textures, run `node engine/assets/basis.mjs --fetch` before `make site` so the viewer stages both decoder files. If you set `ENGINE_BASIS_CACHE_DIR` in CMake, point `RAYSYNAPSE_BASIS_DIR` at the same cache for the site build and tests to find the licence. Ordinary GLBs still work without the decoder.
 
+To work on the look or the guides alone you need Node and pnpm, but no compiler. Unpack the published site once and make only the pages again. GitHub keeps the published files of a build for one day, so take the newest [Pages run](https://github.com/georgevibing/raysynapse/actions/workflows/pages.yml) on `main`.
+
+```sh
+gh run download RUN_ID -n github-pages -D out/published
+mkdir -p out/site
+tar -xf out/published/artifact.tar -C out/site
+node website/build.mjs --pages
+node website/serve.mjs 8080
+```
+
+`--pages` leaves the games, flights and viewers in `out/site` as they are. Two site tests read the local browser builds and fail without them. The full build above remains the check before a publication.
+
+## Work on a component
+
+Everything a page is made of lives in [design](design/README.md): the tokens, the light, the components and their stories. Run `make storybook` and open [localhost](http://127.0.0.1:6006/) to see each component with its states, in both settings and at each width. Storybook has its own packages and lockfile in [storybook](storybook/package.json), so the site and CI do not install them.
+
+```sh
+pnpm -C website/storybook install --frozen-lockfile
+pnpm -C website/storybook dev
+pnpm -C website/storybook build
+```
+
+The last command writes a static copy to `out/storybook`. It is a tool for development and is never published. `node --test website/design/tokens.test.mjs` checks the colours, the contrast and the rules for components.
+
+## Build without Make
+
 Without Make, run the underlying commands.
 
 ```sh
@@ -42,13 +68,13 @@ node website/serve.mjs 8080
 
 Edit the relevant module README or [first steps](guides/start.md). The table in [docs.mjs](docs.mjs) is the map of the guides: group, section, address, title, source file and one plain line. [The contributor guidance](../AGENTS.md#guides-have-one-shape) says when a row may be added. The site loads nothing from another server and sets no cookies. [The privacy page](guides/privacy.md) says so and the site test checks it. Local Markdown links become site links or links to the repository. Heading changes update navigation and search. Run `make site` for a fresh build and checks.
 
-The output directory is `out/site`. With the local server running, rebuild with `node website/build.mjs` after a page, WGSL or route change. Rebuild the CMake target for C++ changes. Check narrow and wide layouts, the slash search shortcut, pause and reset, keyboard focus, free flight and the reel fallback. Details are in [World flights](../examples/worlds/README.md).
+The output directory is `out/site`. With the local server running, rebuild with `node website/build.mjs` after a page, WGSL or route change. Rebuild the CMake target for C++ changes. Check narrow and wide layouts, the search with Ctrl K or Cmd K, the light switch, pause and reset, keyboard focus, free flight and the reel fallback. Details are in [World flights](../examples/worlds/README.md).
 
 ## Publication
 
 The [Pages workflow](../.github/workflows/pages.yml) builds public pull requests and publishes successful main builds. The example uses relative resource URLs for both a project subpath and a domain root. The site reads its repository and homepage from [package.json](../package.json). If you configure a custom domain, set `homepage` to the new URL with a trailing slash and update site links in the guides, README, issue templates and [release checks](release.test.mjs).
 
-Keep the [viewer pin](viewer.json) in sync with [the release](../docs/releases.md). The landing page starts with WebP stills. On a desktop, moving the pointer across the scenery starts a short, muted flight preview. The round play button starts or pauses it on any device. Reduced motion and supported data-saving settings keep the preview manual. Scrolling away or opening the reel or a flight pauses background playback. The full film only loads on play. WebGPU and Wasm only load on entry.
+Keep the [viewer pin](viewer.json) in sync with [the release](../docs/releases.md). The landing page starts with WebP stills. On a desktop, moving the pointer across the scenery starts a short, muted flight preview. The round play button starts or pauses it on any device. Reduced motion and supported data-saving settings keep the preview manual. Scrolling away or opening the reel or a flight pauses background playback. The full film only loads on play. A flight, its player and its Wasm only load on entry.
 
 ## Refresh the media
 

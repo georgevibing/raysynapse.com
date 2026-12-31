@@ -1,0 +1,19 @@
+{
+  "name": "raysynapse-storybook",
+  "private": true,
+  "description": "Every part of the RaySynapse site on its own, in both themes",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev --port 6006 --no-open --disable-telemetry",
+    "build": "storybook build --output-dir ../../out/storybook --disable-telemetry"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.1.2",
+    "@storybook/addon-docs": "11.1.2",
+    "@storybook/html-vite": "11.1.2",
+    "storybook": "11.1.2",
+    "vite": "8.4.6"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

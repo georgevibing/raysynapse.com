@@ -1,0 +1,46 @@
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:18.5px;font-weight:620;letter-spacing:-.022em;line-height:1}
+.mark{width:25px;height:25px;overflow:visible}
+.mark path{transition:transform var(--d-form) var(--ease-out),fill var(--d-move) ease}
+.top{position:sticky;top:0;z-index:var(--z-header);height:68px;display:flex;align-items:center;gap:var(--s-3);padding:0 var(--s-gutter);
+  border-bottom:1px solid transparent;transition:background-color var(--d-move) ease,border-color var(--d-move) ease}
+.top:is(.stuck,.solid){background:color-mix(in srgb,var(--ground) 86%,transparent);backdrop-filter:blur(16px) saturate(1.4);border-color:var(--line)}
+@media(prefers-reduced-transparency:reduce){.top:is(.stuck,.solid){background:var(--ground);backdrop-filter:none}}
+.top nav{display:flex;margin-inline:auto 6px}
+.top.solid nav{margin-inline:18px auto}
+.top nav a{position:relative;padding:12px 13px;font-size:15px;font-weight:520;color:var(--quiet);transition:color var(--d-quick) ease}
+.top nav a[aria-current]{color:var(--ink)}
+/* The place you are in is a cell that has fired. */
+.top nav a[aria-current]:after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--signal);box-shadow:0 0 10px var(--glow)}
+/* How far you have read runs along the lower edge of the header like a signal along a wire. */
+@supports(animation-timeline:scroll()){
+  .top.solid:after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:linear-gradient(90deg,transparent,var(--signal) 70%,var(--hot));transform-origin:0 50%;transform:scaleX(0);animation:read linear both;animation-timeline:scroll(root)}
+  @keyframes read{to{transform:none}}
+}
+#search{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 13px;width:min(26vw,250px);border:1px solid var(--edge);border-radius:var(--bend-control);font-size:14.5px;color:var(--quiet);transition:border-color var(--d-quick) ease,color var(--d-quick) ease,transform var(--d-press) var(--ease-out)}
+#search:active{transform:scale(.985)}
+#search svg{width:16px;height:16px}#search kbd{margin-left:auto}
+kbd{font-size:12px;line-height:1;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--bend-chip);padding:4px 7px;color:var(--quiet);background:var(--ground)}
+#nav,.menu{display:none}
+@media(hover:hover) and (pointer:fine){
+  .top nav a:hover{color:var(--ink)}
+  #search:hover{border-color:var(--ink);color:var(--ink)}
+  /* The strokes close the gap, as a signal does. */
+  .brand:hover .mark path:first-child{transform:translateX(2px)}
+  .brand:hover .mark path:last-child{transform:translateX(-2px);fill:var(--signal)}
+}
+@media(max-width:820px){
+  .top{height:62px;gap:8px}
+  .top.solid nav{display:none}.top.solid .brand{margin-right:auto}
+  #nav{display:inline-flex}
+  #search{width:44px;height:44px;padding:0;justify-content:center;border-color:transparent}#search span,#search kbd{display:none}
+}
+@media(max-width:720px){
+  .menu{display:inline-flex}
+  .top:not(.solid) .brand{margin-right:auto}
+  .top:not(.solid) nav{display:none;position:absolute;top:calc(100% + 6px);left:var(--s-gutter);right:var(--s-gutter);margin:0;flex-direction:column;padding:8px;background:var(--ground);border:1px solid var(--line);border-radius:var(--bend-box)}
+  .top:not(.solid) nav.open{display:flex;opacity:1;transform:none;transition:opacity var(--d-quick) ease,transform var(--d-move) var(--ease-out)}
+  .top:not(.solid) nav.open a{padding:14px 16px;font-size:17px;color:var(--ink)}
+  .top nav a[aria-current]:after{left:auto;right:18px;bottom:calc(50% - 2.5px)}
+  @starting-style{.top:not(.solid) nav.open{opacity:0;transform:translateY(-6px)}}
+}
+@media(max-width:400px){.top>.btn{display:none}}

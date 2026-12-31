@@ -1,0 +1,30 @@
+/* Two real frames and the beam between them. The pictures stay on black in both themes. */
+.compare{min-width:0;outline-color:var(--ink)}
+.pair{aspect-ratio:16/9;isolation:isolate;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;--speed:0;--pull:0px}
+.pair>.inside{position:absolute;inset:0;border-radius:calc(var(--bend-box) - 1px);overflow:hidden}
+.pair img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* The beam leans like the mark: 14 % of the width over the full height. */
+.pair .over{clip-path:polygon(calc(var(--cut) + 7%) 0,100% 0,100% 100%,calc(var(--cut) - 7%) 100%)}
+.beam{position:absolute;inset:0 auto 0 var(--cut);width:2px;margin-left:-1px;background:var(--hot);transform:skewX(-14deg);pointer-events:none}
+/* Its light grows with the speed of the hand and dies down when the hand stops. */
+.beam:before,.beam:after{content:"";position:absolute;inset:0 -9px;background:linear-gradient(90deg,transparent,var(--glow),transparent);opacity:.55}
+.beam:after{inset:0 -90px;mix-blend-mode:plus-lighter;opacity:calc(var(--speed)*.85)}
+.knob{position:absolute;top:50%;left:var(--cut);width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:var(--bend-round);display:grid;place-items:center;pointer-events:none;
+  background:#000000b3;border:1.5px solid var(--hot);box-shadow:0 0 0 5px #00000059,0 0 calc(10px + 34px*var(--speed)) var(--glow);transition:transform var(--d-form) var(--ease-settle)}
+/* The core trails the hand a little, so the knob feels held. It springs back when let go. */
+.knob i{width:12px;height:12px;border-radius:var(--bend-round);background:var(--hot);transform:translateX(var(--pull));transition:transform var(--d-form) var(--ease-settle)}
+.knob:before,.knob:after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border:solid var(--ink);border-width:1.6px 0 0 1.6px}
+.knob:before{left:9px;transform:rotate(-45deg)}.knob:after{right:9px;transform:rotate(135deg)}
+.pair.held .knob{transform:scale(.92);transition:transform var(--d-press) var(--ease-out)}
+.pair.held .knob i{transition:transform 60ms linear}
+.pair input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+/* The ring stands on the page, so it takes the ink of the page and not that of the frame. */
+.pair:has(input:focus-visible){outline:2px solid;outline-color:inherit;outline-offset:4px}
+.tag{position:absolute;top:14px;font-size:13px;font-weight:560;line-height:1.2;padding:7px 12px;color:var(--ink);background:#000000bf;border-radius:var(--bend-chip);pointer-events:none;transition:opacity var(--d-quick) ease,transform var(--d-move) var(--ease-out)}
+.tag.left{left:14px}.tag.right{right:14px}
+/* A label steps aside when its frame has no room left. */
+.pair.far-left .tag.left{opacity:0;transform:translateX(-8px)}
+.pair.far-right .tag.right{opacity:0;transform:translateX(8px)}
+.compare figcaption{margin-top:14px;font-size:var(--t-small);color:var(--quiet)}
+@media(hover:hover) and (pointer:fine){.pair:not(.held):hover .knob{transform:scale(1.06)}}
+@media(max-width:720px){.tag{top:10px;font-size:12px;padding:6px 9px}.tag.left{left:10px}.tag.right{right:10px}.knob{width:44px;height:44px;margin:-22px 0 0 -22px}.knob i{width:10px;height:10px}.knob:before{left:7px}.knob:after{right:7px}}

@@ -1,0 +1,23 @@
+.contents{position:sticky;top:69px;align-self:start;max-height:calc(100dvh - 69px);overflow:auto;overscroll-behavior:contain;padding:34px 4px 40px 4px;font-size:14px;line-height:1.4;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.contents>p{margin-bottom:10px;font-size:13.5px;font-weight:580}
+.contents summary{display:none}
+.contents a{position:relative;display:flex;align-items:center;gap:13px;min-height:28px;padding:4px 0;color:var(--quiet);border-radius:var(--bend-chip)}
+.contents .sub{font-size:13.5px}
+.contents .sub .node{--node:5px;margin-inline:1px}
+.contents .type{font:400 12.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.contents [aria-current]{color:var(--ink)}
+.contents .node{transition:background-color var(--d-quick) ease,border-color var(--d-quick) ease}
+/* 100 px long and scaled, so it can be stretched without layout. */
+.contents .shown{position:absolute;left:3px;top:0;width:1.5px;height:100px;background:var(--signal);transform:scaleY(0);transform-origin:0 0;transition:transform var(--d-quick) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.contents a:hover{color:var(--ink)}}
+@media(max-width:1180px){
+  .contents{position:static;max-height:none;overflow:visible;margin-bottom:28px;padding:0 16px;border:1px solid var(--line);border-radius:var(--bend-control)}
+  .contents>p{display:none}
+  .contents summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin-inline:-16px;padding-inline:16px;font-size:14.5px;font-weight:560;cursor:pointer;list-style:none;border-radius:var(--bend-control)}
+  .contents summary::-webkit-details-marker{display:none}
+  .contents summary:after{content:"";width:6px;height:6px;margin:-3px 4px 0 0;border:solid var(--quiet);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+  .contents details[open] summary:after{transform:rotate(-135deg);margin-top:4px}
+  .contents .wire{margin:2px 0 14px}
+  .contents a{min-height:36px}.contents .shown{display:none}
+}
+@media(pointer:coarse){.contents a{min-height:44px}}

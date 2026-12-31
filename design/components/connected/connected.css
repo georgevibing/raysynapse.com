@@ -1,0 +1,29 @@
+.connected{margin-top:var(--s-8);padding-top:var(--s-6);border-top:1px solid var(--line)}
+.connected h2{font-size:var(--t-h3);font-weight:560;letter-spacing:-.02em;margin-bottom:var(--s-4)}
+.around{position:relative}
+.around ul{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);grid-auto-rows:1fr;row-gap:12px}
+.around li{display:grid}
+.around .left{grid-column:1}.around .right{grid-column:3}
+.around li:nth-child(-n+2){grid-row:1}.around li:nth-child(n+3):nth-child(-n+4){grid-row:2}.around li:nth-child(n+5){grid-row:3}
+.around .lone{grid-row:1/span 2!important;align-self:center}
+.connected a{display:block;min-height:88px;padding:14px 16px;line-height:1.4;transition:border-color var(--d-quick) ease,transform var(--d-press) var(--ease-out)}
+.connected strong{display:block;font-size:15.5px;font-weight:560}
+.connected span{display:block;margin-top:2px;font-size:14px;color:var(--quiet)}
+.connected a:active{transform:scale(.985)}
+/* The picture fills the middle column. It reaches half a gap past the rows at both ends, so each line meets the middle of its box. */
+.lines{position:absolute;left:50%;top:-6px;width:112px;height:calc(100% + 12px);margin-left:-56px;overflow:visible;pointer-events:none}
+.lines path{fill:none;stroke:var(--line);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:stroke var(--d-quick) ease}
+.lines .end,.lines .hub{stroke-linecap:round;stroke:var(--edge);stroke-width:7}
+.lines .hub{stroke:var(--signal);stroke-width:11}
+.lines .on{stroke:var(--signal)}
+.lines .pulse{stroke:var(--hot);stroke-width:2.4;stroke-dasharray:.3 2;stroke-linecap:round}
+@media(hover:hover) and (pointer:fine){.connected a:hover{border-color:var(--edge)}}
+/* A small screen gets the plain list along one line. */
+@media(max-width:700px){
+  .lines{display:none}
+  .around ul{display:block;padding-left:21px;position:relative}
+  .around ul:before{content:"";position:absolute;left:3px;top:20px;bottom:44px;width:1px;background:var(--line)}
+  .around li{display:block;position:relative;margin-bottom:10px}
+  .around li:before{content:"";position:absolute;left:-21px;top:20px;width:7px;height:7px;border:1.5px solid var(--edge);border-radius:50%;background:var(--ground)}
+  .connected a{min-height:0}
+}

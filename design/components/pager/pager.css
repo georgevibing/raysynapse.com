@@ -1,0 +1,11 @@
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:var(--s-6)}
+.pager a{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 18px;font-weight:560;line-height:1.35;transition:border-color var(--d-quick) ease,transform var(--d-press) var(--ease-out)}
+.pager .next{justify-content:flex-end;text-align:right}
+.pager small{display:block;font-size:13px;font-weight:400;color:var(--quiet)}
+.pager svg{width:16px;height:16px;color:var(--quiet);transition:transform var(--d-move) var(--ease-out),color var(--d-quick) ease}
+.pager a:active{transform:scale(.985)}
+@media(hover:hover) and (pointer:fine){
+  .pager a:hover{border-color:var(--edge)}.pager a:hover svg{color:var(--ink)}
+  .pager .prev:hover svg{transform:translateX(-4px)}.pager .next:hover svg{transform:translateX(4px)}
+}
+@media(max-width:560px){.pager{grid-template-columns:1fr}.pager>span{display:none}}

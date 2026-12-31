@@ -1,0 +1,7 @@
+import {Markdown, Meta} from '@storybook/addon-docs/blocks';
+import text from '../design/README.md?raw';
+
+<Meta title="Read me" />
+
+{/* The same text as in the folder. Links to files have no page here, so only their words stay. */}
+<Markdown>{text.replace(/<!--[\s\S]*?-->\n*/g, '').replace(/\[([^\]]+)\]\((?!https?:)[^)]+\)/g, '$1')}</Markdown>

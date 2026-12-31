@@ -1,0 +1,43 @@
+/* The landing page below its first screen: where the sections stand and how they follow each other. */
+main{--edge-in:max(var(--s-gutter),calc((100vw - 1760px)/2))}
+.ln{display:block}
+main>section:not(.hero,.strip){position:relative;padding:calc(var(--s-section)*.62) var(--edge-in)}
+.screens p,.draws .lead,.agents .say p,.play .lead,.start>p{color:var(--quiet)}
+.say>.lead,.play .lead,.draws .lead{margin-top:22px;max-width:31em}
+.say .more{display:inline-block}
+.say>.more{margin-top:26px}
+.say p a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:1.5px;text-underline-offset:.3em}
+
+/* Words on the left, the frame on the right and larger. */
+.screens,.agents{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(32px,6vw,112px);align-items:center}
+
+/* The headline and its line share a row, then the grid takes the full width. */
+.draws>.title{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:20px clamp(32px,6vw,112px);align-items:end;margin-bottom:clamp(36px,4.4vw,72px)}
+.draws>.title h2{max-width:12em}
+.draws>.title .lead{margin-top:0;padding-bottom:.4em}
+.draws>.more{display:inline-block;margin-top:clamp(28px,2.6vw,40px)}
+
+/* What an agent gets, line by line beside the answer it reads. */
+.agents ul{list-style:none;padding:0;margin-top:26px;border-top:1px solid var(--line)}
+.agents li{padding:14px 0;border-bottom:1px solid var(--line);line-height:1.45;transition:color var(--d-quick) ease}
+.agents .actions{margin-top:30px}
+
+/* The headline stands on the right half, and leaves the left half to the way in. */
+.play>.title{margin-left:auto;width:calc((100% - var(--s-gap)*11)/12*7 + var(--s-gap)*6);margin-bottom:clamp(36px,4.4vw,72px)}
+.play>.title .lead{margin-top:18px}
+.also{margin-top:26px;color:var(--quiet)}
+.also a{color:var(--ink);font-weight:560;text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:1.5px;text-underline-offset:.32em;transition:color var(--d-quick) ease}
+
+/* The end of the page comes to one point: a box in the middle with the commands. */
+.start{display:grid;justify-items:center;text-align:center;}
+main>.start:not(.hero,.strip){padding-bottom:calc(var(--s-section)*.9)}
+.start h2{max-width:11em}
+.start .commands{width:min(100%,860px);margin-top:clamp(40px,5vw,84px)}
+.start>p{max-width:36em;margin-top:26px;text-wrap:balance}
+.start>p .more{color:var(--ink)}
+.start .actions{justify-content:center;margin-top:30px}
+@media(hover:hover) and (pointer:fine){.also a:hover{color:var(--signal)}.agents li[data-points]:hover{color:var(--signal)}}
+@media(max-width:980px){
+  .screens,.agents,.draws>.title{grid-template-columns:1fr}
+  .play>.title{width:auto;margin-left:0}
+}

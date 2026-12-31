@@ -1,0 +1,8 @@
+.foot{border-top:1px solid var(--line);padding:64px var(--s-gutter) 72px;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:40px 28px;font-size:15px}
+.foot p{color:var(--quiet);max-width:34ch;margin-top:16px}
+.foot h2{font-size:15px;font-weight:600;margin-bottom:8px}
+.foot a:not(.brand){display:block;width:fit-content;color:var(--quiet);padding:6px 0;transition:color var(--d-quick) ease}
+.foot .by a{display:inline-flex;align-items:center;gap:7px;padding:0;color:var(--ink);font-weight:560;vertical-align:bottom}
+.foot .by svg{width:13px;height:13px}
+@media(hover:hover) and (pointer:fine){.foot a:not(.brand):hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--signal);text-underline-offset:.3em}}
+@media(max-width:760px){.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}}

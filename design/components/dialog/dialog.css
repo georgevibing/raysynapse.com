@@ -1,0 +1,8 @@
+/* A dialog opens where the reader is looking and is gone faster than it came. */
+dialog{color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:var(--bend-box);padding:0;opacity:0;transform:scale(.98);transition:opacity .14s ease,transform .14s ease,overlay .14s allow-discrete,display .14s allow-discrete}
+dialog[open]{opacity:1;transform:none;transition-duration:.2s;transition-timing-function:var(--ease-out)}
+@starting-style{dialog[open]{opacity:0;transform:scale(.98)}}
+dialog::backdrop{background:color-mix(in srgb,var(--ground) 72%,transparent);backdrop-filter:blur(8px);opacity:0;transition:opacity .14s ease,overlay .14s allow-discrete,display .14s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+dialog:focus{outline:none}

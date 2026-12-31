@@ -1,17 +1,39 @@
 import {readdirSync} from 'node:fs';
-import {data, head, icon, logo, brand, foot, repo, release, site, version, worlds} from './layout.mjs';
+import {data, header, head, foot, repo, release, site, version, worlds} from './layout.mjs';
+import {actions, button, more} from './design/components/button/button.mjs';
+import {install} from './design/components/tabs/tabs.mjs';
+import {preload, viewport} from './design/components/viewport/viewport.mjs';
+import {film, flight} from './design/components/flight/flight.mjs';
+import {compare} from './design/components/compare/compare.mjs';
+import {features} from './design/components/features/features.mjs';
+import {strip} from './design/components/strip/strip.mjs';
+import {terminal} from './design/components/terminal/terminal.mjs';
+import {cards} from './design/components/card/card.mjs';
+import {commands} from './design/components/command/command.mjs';
 
 // The landing page. AGENTS.md fixes its sections, its order and its word budget.
 // Every picture is a frame from a running player. Say more in a guide, not here.
 const recipes = readdirSync('docs/recipes').filter(file => file.endsWith('.md') && file !== 'index.md').length;
 const draws = [
-  ['Light', 'A sun with soft shadows, hundreds of lamps, fog, reflections and bounce light.', 'sun-shadows'],
-  ['Image', 'Automatic exposure, HDR screens, bloom and smooth edges.', 'exposure'],
-  ['Materials', 'Metal, glass, cloth and skin. Write your own surfaces in Slang.', 'shaders'],
-  ['Characters', 'Skeletons, blending and foot placement. Crowds on the GPU.', 'animation-graph'],
-  ['Worlds', 'Build levels in Blender. Add terrain, streaming and particles.', 'levels'],
-  ['Game kit', 'Cameras, sound, text, keyboard, gamepads and touch, with live reload.', 'starter'],
+  ['Light', 'A sun with soft shadows, hundreds of lamps, fog, reflections and bounce light.', 'docs/sun-shadows/'],
+  ['Image', 'Automatic exposure, HDR screens, bloom and smooth edges.', 'docs/exposure/'],
+  ['Materials', 'Metal, glass, cloth and skin. Write your own surfaces in Slang.', 'docs/shaders/'],
+  ['Characters', 'Skeletons, blending and foot placement. Crowds on the GPU.', 'docs/animation-graph/'],
+  ['Worlds', 'Build levels in Blender. Add terrain, streaming and particles.', 'docs/levels/'],
+  ['Game kit', 'Cameras, sound, text, keyboard, gamepads and touch, with live reload.', 'docs/starter/'],
 ];
+const screens = {
+  before: {src: 'media/meridian-d3d12.png', alt: 'A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows', label: 'Windows, Direct3D 12'},
+  after: {src: 'media/meridian-webgpu.png', alt: 'The same frame drawn by WebGPU in a browser', label: 'Browser, WebGPU'},
+  label: 'Slide between the Windows frame and the browser frame', caption: 'Meridian uses only what every new game gets. Drag the line.'};
+const meridian = {href: '?world=meridian', small: 'media/meridian-small.webp', large: 'media/meridian.webp',
+  alt: 'Northern lights and a ringed planet above a glacial fjord', line: 'Blue Meridian. Drawn live in a browser tab. Fly through it.'};
+// Real output of the command, shortened.
+const player = (name, ms) => `    <u>"${name}"</u>:${name === 'web' ? '    ' : ''} { <span data-tie="frames"><u>"frames"</u>: 60</span>, <u>"medianMs"</u>: ${ms}, <span data-tie="problems"><u>"problems"</u>: []</span> }`;
+const check = {command: './dev check --all --json', label: 'An agent checks a game on both players',
+  lines: ['{', '  <u>"ok"</u>: <em>true</em>,', '  <u>"players"</u>: {', player('windows', 1.42) + ',', player('web', 2.15), '  },',
+    '  <u>"comparison"</u>: { <u>"ok"</u>: <em>true</em>, <u>"percent"</u>: 0.0015 }', '}'],
+  caption: 'One command builds both players, plays 60 frames in each and compares the pictures. Output shortened.'};
 const plays = [
   ['?world=flats&amp;variant=film', 'media/flats-film.webp', 'A driver with a ponytail stands before a large, low sun. Its light catches the hair, and the clouds are out of focus', 'Salt Flats', 'Real lenses, soft focus and clean cuts. It plays live.', 'A film'],
   ['night-shift/?pipeline', 'media/night-shift-salute.png', 'A clockwork clerk salutes in a station hall as a night train leaves', 'Night Shift', 'Find the key. Clear the line. Catch the 23:07.', 'A game'],
@@ -33,27 +55,12 @@ export const installs = [
     ['Conan', 'conan', [clone, 'conan create raysynapse/packaging/conan -s compiler.cppstd=23 -c tools.cmake.cmaketoolchain:generator=Ninja --build=missing'], 'Conan guide', 'docs/distribution/#conan-2'],
   ]],
 ];
-// Radio buttons, so the choice works with the keyboard and without the script. One way alone is not a choice.
-const tabs = (kind, group, rows) => `<div class="tabs ${kind}" style="--n:${rows.length}">${rows.map(([name, mark, body], i) =>
-  (rows.length > 1 ? `<label><input type="radio" name="${group}" autocomplete="off"${i ? '' : ' checked'}>${logo(mark)}${name}</label>` : `<span class="only">${logo(mark)}${name}</span>`) +
-  `<div class="tab">${body}</div>`).join('')}</div>`;
-const command = (name, lines, guide, href) => `<div class="command"><pre${lines.length > 1 ? ` tabindex="0" aria-label="Commands for ${name}"` : ''}><code>${lines.map(line => `<span class="ln">${line}</span>`).join('')}</code></pre>
-<button class="copy" type="button" aria-label="Copy the ${name} command${lines.length > 1 ? 's' : ''}">${icon('copy')}<span aria-live="polite">Copy</span></button></div>
-<a class="more" href="${href}">${guide}</a>`;
-const install = () => `<div class="install" role="group" aria-label="Install RaySynapse">
-${tabs('langs', 'language', installs.map(([language, mark, ways]) => [language, mark,
-  tabs('ways', mark, ways.map(([name, sign, lines, guide, href]) => [name, sign, command(name, lines, guide, href)]))]))}
-</div>`;
-
-// Each word of the headline rises from behind its own baseline when the page opens.
-const rise = words => words.map((word, i) => `<span class="w" style="--i:${i}"><span>${word}</span></span>`).join(" ");
 
 export function home(website = process.env.UMAMI_WEBSITE_ID || '') {
   if (website && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(website)) throw new Error('Invalid Umami website ID');
  const about = 'RaySynapse is an open-source C++ renderer for real-time 3D games. Ship to Windows and WebGPU browsers, with native Vulkan on Windows, Linux and Android.';
- const sizes = '(max-width: 580px) 100vw, (max-aspect-ratio: 1/1) 160vw, 100vw';
  return head('RaySynapse: open-source C++ renderer for real-time 3D games', './', 'home', about, {path: '', extra:
-  `<link rel="preload" as="image" href="media/choir.webp" imagesrcset="media/choir-small.webp 960w, media/choir.webp 1920w" imagesizes="${sizes}" fetchpriority="high">
+  preload('media/') + `
 <link rel="alternate" type="text/plain" href="llms.txt" title="RaySynapse for language models">
 ` + data([
   {'@type': 'WebSite', '@id': site + '#site', name: 'RaySynapse', url: site, description: about, inLanguage: 'en'},
@@ -66,124 +73,71 @@ export function home(website = process.env.UMAMI_WEBSITE_ID || '') {
    featureList: ['Sun shadows, many lights, fog, reflections and indirect light', 'Automatic exposure, HDR output and bloom', 'Metal, glass, cloth and skin materials with custom Slang shaders',
     'Skeletal animation, blending and foot placement', 'Levels from Blender, terrain, streaming and particles', 'One C++ game for Windows Direct3D 12, browser WebGPU and native Vulkan', 'JSON tool output, error codes and llms.txt for AI agents']}
  ])}) + `
-<header class="top">${brand('./')}
-<nav id="links" aria-label="Site"><a href="docs/">Guides</a><a href="#play">Examples</a><a href="docs/api/">API</a><a href="${repo}">GitHub</a></nav>
-<a class="btn go" href="docs/starter/">Make a game</a>
-<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links">${icon('menu')}</button>
-</header>
+${header('./')}
 <main id="main">
 <section id="worlds" class="hero" aria-label="A world drawn by RaySynapse">
-<div class="landscape"><div class="depth">
-${worlds.map(([id,,alt],i) => `<img data-id="${id}" class="back ${i?'':'shown enter'}" src="media/${id}${i?'-thumb':''}.webp" ${i?'data-':''}srcset="media/${id}-small.webp 960w, media/${id}.webp 1920w" sizes="(max-width: 580px) 100vw, (max-aspect-ratio: 1/1) 160vw, 100vw" width="1920" height="1080" fetchpriority="${i?'low':'high'}" alt="${alt}" aria-hidden="${!!i}">`).join('')}
-</div></div>
+<div class="hero-light" aria-hidden="true"></div>
 <div class="pitch">
-<h1 class="display">${rise(['A', 'renderer', 'for', 'real&#8209;time', '3D&nbsp;games.'])}</h1>
+<h1 class="display">A renderer for real&#8209;time 3D&nbsp;games.</h1>
 <p>RaySynapse is an open-source C++ renderer. Build for Windows, Linux and Android, or share your game with a link.</p>
-<div class="actions"><a class="btn go" href="docs/starter/">Make a game</a><a class="btn" href="docs/">Read the guides</a></div>
-${install()}
+${actions(button('Make a game', {href: 'docs/starter/', main: true}), button('Read the guides', {href: 'docs/'}))}
+${install(installs)}
 </div>
 <div class="scene">
-<div class="selection" role="group" aria-label="Choose a world">
-${worlds.map(([id,name],i)=>`<button aria-label="Show ${name}" aria-pressed="${!i}" class="thumb"><img src="media/${id}-thumb.webp" width="108" height="62" alt=""></button>`).join('')}
+${viewport(worlds)}
 </div>
-<p aria-live="polite"><strong id="name">${worlds[0][1]}</strong> A live scene. It adds its own shaders to the stock pipeline.</p>
-<div class="actions">
-<button id="enter" class="btn">${icon('cube')} Fly through it</button>
-<button id="motion" class="circle" aria-label="Play scene preview" title="Play scene preview">${icon('play')}${icon('pause')}</button>
-<button id="watch" class="link">Watch the reel</button>
-</div></div>
 </section>
 
 <section class="screens" aria-labelledby="screens">
-<div class="say" data-reveal><h2 id="screens" class="display">One game. Two screens.</h2>
-<p>Windows defaults to Direct3D 12. Browsers use WebGPU. RaySynapse supports <a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>. Check <a href="docs/devices/#where-it-runs">device coverage</a>.</p>
-<a class="more" href="docs/observatory/">See how Meridian is built</a></div>
-<figure class="compare" style="--cut:50%">
-<div class="pair" data-reveal="wipe"><img src="media/meridian-d3d12.png" width="1280" height="720" loading="lazy" alt="A small robot walks toward a domed observatory, drawn by Direct3D 12 on Windows">
-<img class="over" src="media/meridian-webgpu.png" width="1280" height="720" loading="lazy" alt="The same frame drawn by WebGPU in a browser">
-<span class="tag left">Windows, Direct3D 12</span><span class="tag right">Browser, WebGPU</span>
-<span class="cut" aria-hidden="true"></span><span class="grip" aria-hidden="true"></span>
-<input type="range" min="0" max="100" step="2" value="50" aria-label="Slide between the Windows frame and the browser frame"></div>
-<figcaption data-reveal>Meridian uses only what every new game gets. Drag the line.</figcaption>
-</figure>
+<div class="say"><h2 id="screens" class="display">One game. Two screens.</h2>
+<p class="lead">Windows defaults to Direct3D 12. Browsers use WebGPU. RaySynapse supports <a href="docs/vulkan/">native Vulkan on Windows, Linux and Android</a>. Check <a href="docs/devices/#where-it-runs">device coverage</a>.</p>
+${more('See how Meridian is built', 'docs/observatory/')}</div>
+${compare(screens)}
 </section>
 
 <section class="draws" id="engine" aria-labelledby="draws">
-<h2 id="draws" class="display" data-reveal>You keep the game. It draws the frame.</h2>
-<p class="lede" data-reveal>Your loop, your physics, your art. Hand over a scene and a camera each frame.</p>
-<dl>
-${draws.map(([term,body,guide],i) => `<div data-reveal style="--i:${i}"><dt class="display"><a href="docs/${guide}/">${term}</a></dt><dd>${body}</dd></div>`).join('')}
-</dl>
-<a class="more" href="docs/features/" data-reveal>Every feature, with its cost and its limits</a>
+<div class="title"><h2 id="draws" class="display">You keep the game. It draws the frame.</h2>
+<p class="lead">Your loop, your physics, your art. Hand over a scene and a camera each frame.</p></div>
+${features(draws)}
+${more('Every feature, with its cost and its limits', 'docs/features/')}
 </section>
 
-<section class="strip" aria-label="Blue Meridian" data-reveal="wipe">
-<a href="?world=meridian"><img src="media/meridian-small.webp" srcset="media/meridian-small.webp 960w, media/meridian.webp 1920w" sizes="100vw" width="1920" height="1080" loading="lazy" alt="Northern lights and a ringed planet above a glacial fjord">
-<p>Blue Meridian. Drawn live in a browser tab. Fly through it.</p></a>
+<section class="strip" aria-label="Blue Meridian">
+${strip(meridian)}
 </section>
 
 <section class="agents" id="agents" aria-labelledby="agent">
-<div class="say" data-reveal><h2 id="agent" class="display">Made for agents.</h2>
-<p>Say what you want to play. Claude Code, Codex or Cursor builds it, plays it, looks at the picture and fixes what is wrong.</p>
+<div class="say"><h2 id="agent" class="display">Made for agents.</h2>
+<p class="lead">Say what you want to play. Claude Code, Codex or Cursor builds it, plays it, looks at the picture and fixes what is wrong.</p>
 <ul>
-<li>One command plays the game and takes pictures.</li>
-<li>Every error names its fix. Dull pictures get a hint too.</li>
+<li data-points="frames">One command plays the game and takes pictures.</li>
+<li data-points="problems">Every error names its fix. Dull pictures get a hint too.</li>
 <li>Guides, ${recipes} recipes and the whole API, offline.</li>
 </ul>
-<div class="actions"><a class="btn" href="docs/agents/">Build with an agent</a><a class="more" href="llms.txt">llms.txt</a></div></div>
-<figure class="term" aria-label="An agent checks a game on both players" data-reveal="type">
-<pre><code><b><i>$ </i><span class="typed">./dev check --all --json</span></b>${[
-  '{',
-  '  <u>"ok"</u>: <em>true</em>,',
-  '  <u>"players"</u>: {',
-  '    <u>"windows"</u>: { <u>"frames"</u>: 60, <u>"medianMs"</u>: 1.42, <u>"problems"</u>: [] },',
-  '    <u>"web"</u>:     { <u>"frames"</u>: 60, <u>"medianMs"</u>: 2.15, <u>"problems"</u>: [] }',
-  '  },',
-  '  <u>"comparison"</u>: { <u>"ok"</u>: <em>true</em>, <u>"percent"</u>: 0.0015 }',
-  '}'].map((line, i) => `<span class="ln" style="--i:${i}">${line}</span>`).join('')}</code></pre>
-<figcaption>One command builds both players, plays 60 frames in each and compares the pictures. Output shortened.</figcaption>
-</figure>
+${actions(button('Build with an agent', {href: 'docs/agents/'}), more('llms.txt', 'llms.txt'))}</div>
+${terminal(check)}
 </section>
 
 <section class="play" id="play" aria-labelledby="plays">
-<h2 id="plays" class="display" data-reveal>Play what it draws.</h2>
-<p class="lede" data-reveal>Open any real frame in your browser.</p>
-<div class="frames">
-${plays.map(([href,src,alt,name,line,kind],i) => `<a href="${href}" data-reveal="wipe" style="--i:${i%2}"><img src="${src}" loading="lazy" width="1280" height="720" alt="${alt}"><span><strong class="display">${name}</strong>${line} <em>${kind}</em></span><i aria-hidden="true">${icon('play')}</i></a>`).join('')}
-</div>
-<p class="also" data-reveal>More to open: <a href="starter/">the starter game</a>, <a href="district/">District</a>, <a href="particle-lab/">Particle Lab</a> and <a href="docs/examples/">every example</a>.</p>
+<div class="title"><h2 id="plays" class="display">Play what it draws.</h2>
+<p class="lead">Open any real frame in your browser.</p></div>
+${cards(plays)}
+<p class="also">More to open: <a href="starter/">the starter game</a>, <a href="district/">District</a>, <a href="particle-lab/">Particle Lab</a> and <a href="docs/examples/">every example</a>.</p>
 </section>
 
 <section class="start" aria-labelledby="begin">
-<h2 id="begin" class="display" data-reveal>Three commands to a game you can play.</h2>
-<div class="commands" data-reveal="lines">
-<pre><code>${['./dev new ../my-game', 'cd ../my-game', './dev'].map((line, i) => `<span class="ln" style="--i:${i}">${line}</span>`).join('')}</code></pre>
-<button class="copy" type="button" aria-label="Copy the three commands">${icon('copy')}<span aria-live="polite">Copy</span></button>
-</div>
-<p data-reveal>Run the starter in your clone with Node 24, Git and C++23.<br>The <a class="more" href="docs/distribution/#direct-cmake-and-fetchcontent">native CMake SDK</a> works without Node. APIs may change.</p>
-<div class="actions" data-reveal><a class="btn go" href="docs/starter/">Follow the starter guide</a><a class="btn" href="${repo}">${icon('git')} GitHub</a><a class="more" href="${release}">Release v${version}</a></div>
+<h2 id="begin" class="display">Three commands to a game you can play.</h2>
+${commands(['./dev new ../my-game', 'cd ../my-game', './dev'], {what: 'the three commands'})}
+<p>Run the starter in your clone with Node 24, Git and C++23.<br>The <a class="more" href="docs/distribution/#direct-cmake-and-fetchcontent">native CMake SDK</a> works without Node. APIs may change.</p>
+${actions(button('Follow the starter guide', {href: 'docs/starter/', main: true}), button('GitHub', {href: repo, sign: 'git'}), more(`Release v${version}`, release))}
 </section>
 </main>
-${website ? `<aside hidden id="usage" data-website="${website}" style="padding:1rem;text-align:center">
-Share homepage visits and clicks with self-hosted Umami.
-<a href="docs/privacy/">Privacy</a> <button type="button" class="btn">Allow analytics</button>
+${website ? `<aside hidden id="usage" class="usage" data-website="${website}">
+<p>Share homepage visits and clicks with self-hosted Umami. <a class="link" href="docs/privacy/">Privacy</a></p>
+${button('Allow analytics', {small: true})}
 </aside><script type="module" src="analytics.mjs"></script>` : ''}
 ${foot('./')}
-<dialog id="film" aria-label="RaySynapse showcase reel"><button class="circle close" aria-label="Close reel">${icon('close')}</button><video controls playsinline preload="none" aria-label="A desert gate opens onto a black hole that pulls in the sand. Daylight falls on a golden orrery in a flooded cathedral. A whale leaps beneath an aurora. Then three games: Night Shift, Tidal Relay and Meridian. Instrumental music and sound effects."></video></dialog>
-<dialog id="flight" aria-label="Explore a world">
-<canvas tabindex="0" aria-label="World flight"></canvas>
-<div class="flight-head"><div class="flight-id"><img src="mark.svg" width="24" alt=""><strong></strong><span>Live WebGPU</span></div>
-<button class="circle close" aria-label="Leave world">${icon('close')}</button></div>
-<div id="status" role="status"></div>
-<div class="hud" hidden>
-<div class="hints"><span id="hint"></span> <a href="docs/flights/" target="_blank" rel="noopener">Controls</a></div>
-<div class="bar"><button aria-label="Pause animation" class="circle" id="pause">${icon('pause')}${icon('play')}</button>
-<div class="track"><input type="range" min="0" max="18" step=".01" value="0" aria-label="Flight position in seconds">
-<button id="moment" aria-label="Jump to the main event"><span></span></button></div>
-<button class="circle" id="reset" aria-label="Restart flight" title="Restart (R)">${icon('reset')}</button>
-<button class="btn go" id="fly">Fly freely</button>
-<button class="circle" id="full" aria-label="Toggle fullscreen">${icon('expand')}</button>
-</div></div>
-<div class="touch" hidden><button data-key="KeyW" aria-label="Forward">↑</button><button data-key="KeyS" aria-label="Backward">↓</button></div>
-</dialog><script type="module" src="home.mjs"></script></body></html>`;
+${film()}
+${flight()}
+<script type="module" src="home.mjs"></script></body></html>`;
 }

@@ -1,0 +1,33 @@
+/* Install it: a language, then a package manager. Every panel shares one cell, so nothing moves when the choice changes. */
+.install{--row:44px;margin-top:26px;font-size:14.5px}
+.tabs{display:grid;grid-template-columns:repeat(var(--n),max-content) minmax(0,1fr)}
+.tabs>:is(label,.only){grid-row:1;position:relative;display:inline-flex;align-items:center;gap:8px;min-height:var(--row);margin-right:22px;font-weight:540;color:var(--quiet);transition:color var(--d-quick) ease}
+.tabs>label{cursor:pointer}
+.tabs svg:not(.trace){width:17px;height:17px}
+.copy svg:not(.trace){width:15px;height:15px}
+.tabs input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.tabs>label:after{content:"";position:absolute;inset:auto 0 5px;height:2px;border-radius:1px;background:var(--signal);transform:scaleX(0);transition:transform var(--d-move) var(--ease-out)}
+.tabs>:is(.only,label:has(:checked)){color:var(--ink)}
+.tabs>label:has(:checked):after{transform:none}
+.tabs>label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:3px;border-radius:var(--bend-chip)}
+.tab{grid-row:2;grid-column:1/-1;min-width:0;visibility:hidden;opacity:0}
+.tabs>:is(.only,label:has(:checked))+.tab{visibility:inherit;opacity:1;transition:opacity var(--d-quick) ease}
+/* The package managers stand at the end of the row of languages. */
+.ways{margin-top:calc(var(--row)*-1);grid-template-columns:minmax(0,1fr) repeat(var(--n),max-content);pointer-events:none}
+.ways>*{pointer-events:auto}
+.ways:before{content:"";grid-row:1}
+.ways>:is(label,.only){margin:0 0 0 22px}
+.install .command{display:flex;align-items:center;min-height:72px;background:var(--raised)}
+.install .command pre{flex:1;min-width:0;padding:10px 4px 10px 18px;overflow-x:auto;scrollbar-width:thin;font-size:13.5px;line-height:1.8}
+.install .ln{display:block}
+.install .ln:before{content:"$ ";color:var(--signal)}
+.install .copy{margin:0 10px 0 6px}
+.install .more{display:inline-block;margin-top:12px;font-size:14px}
+@media(hover:hover) and (pointer:fine){.tabs>label:hover{color:var(--ink)}}
+@media(max-width:560px){
+  .ways{margin-top:0;grid-template-columns:repeat(var(--n),max-content) minmax(0,1fr)}
+  .ways:before{content:none}
+  .ways>:is(label,.only){margin:0 22px 0 0}
+  .install .copy{width:44px;justify-content:center;padding:0}
+  .install .copy span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

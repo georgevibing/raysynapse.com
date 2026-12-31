@@ -1,0 +1,36 @@
+/* One box with walls inside. The light of the pointer runs along the walls it is near. */
+.features dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:-1px}
+.feature{--bend:var(--bend-box);position:relative;margin:0 -1px -1px 0;border:1px solid var(--line);padding:clamp(24px,2.4vw,36px);display:grid;grid-row:span 2;grid-template-rows:1fr auto;grid-template-rows:subgrid;row-gap:0;transition:background-color var(--d-move) ease}
+.feature:nth-child(3n){margin-right:0}.feature:nth-child(n+4){margin-bottom:0}
+.feature:first-child{border-top-left-radius:var(--bend)}.feature:nth-child(3){border-top-right-radius:var(--bend)}
+.feature:nth-child(4){border-bottom-left-radius:var(--bend)}.feature:last-child{border-bottom-right-radius:var(--bend)}
+.sketch:empty{display:none}
+/* Names in a row share a line, however long the text under them is. */
+.feature dt{font-size:clamp(25px,2.2vw,34px);line-height:1.1;min-height:clamp(76px,6.4vw,112px);display:flex;flex-direction:column;justify-content:flex-end}
+/* The whole cell is the link. */
+.feature a:after{content:"";position:absolute;inset:0;border-radius:inherit}
+.feature a:focus-visible{outline:none}
+.feature:has(a:focus-visible){outline:2px solid var(--ink);outline-offset:-6px}
+.feature dd{color:var(--quiet);margin-top:10px;max-width:25em;line-height:1.5;text-wrap:pretty}
+/* When the outline has been lit, the walls inside grow out of it, away from the upper left. */
+.feature:after{content:"";position:absolute;inset:-1px;border:solid var(--hot);border-width:0 0 0 1.6px;pointer-events:none;opacity:0;z-index:var(--z-over)}
+.feature:nth-child(n+4):after{border-top-width:1.6px}.feature:nth-child(3n+1):after{border-left-width:0}
+.lit .feature:after{animation:wall .72s var(--ease-conduct) calc(.16s + var(--turn,0)*70ms)}
+.feature:is(:nth-child(2),:nth-child(4)){--turn:1}.feature:is(:nth-child(3),:nth-child(5)){--turn:2}.feature:last-child{--turn:3}
+@keyframes wall{0%{opacity:1;clip-path:inset(0 100% 100% 0)}55%{opacity:1;clip-path:inset(0)}to{opacity:0;clip-path:inset(0)}}
+@media(hover:hover) and (pointer:fine){.feature:hover{background:var(--raised)}}
+@media(max-width:980px){
+  .features dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feature:nth-child(n){border-radius:0;margin:0 -1px -1px 0}
+  .feature:nth-child(2n){margin-right:0}.feature:nth-child(n+5){margin-bottom:0}
+  .feature:first-child{border-top-left-radius:var(--bend)}.feature:nth-child(2){border-top-right-radius:var(--bend)}
+  .feature:nth-child(5){border-bottom-left-radius:var(--bend)}.feature:last-child{border-bottom-right-radius:var(--bend)}
+  .feature:nth-child(n):after{border-width:1.6px 0 0 1.6px}.feature:nth-child(2n+1):after{border-left-width:0}.feature:nth-child(-n+2):after{border-top-width:0}
+}
+@media(max-width:560px){
+  .features dl{grid-template-columns:minmax(0,1fr)}
+  .feature dt{min-height:0}
+  .feature:nth-child(n){border-radius:0;margin:0 0 -1px}.feature:last-child{margin-bottom:0}
+  .feature:first-child{border-radius:var(--bend) var(--bend) 0 0}.feature:last-child{border-radius:0 0 var(--bend) var(--bend)}
+  .feature:nth-child(n):after{border-width:1.6px 0 0}.feature:first-child:after{border-width:0}
+}

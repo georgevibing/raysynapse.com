@@ -1,0 +1,17 @@
+.term{min-width:0}
+.term pre{padding:clamp(20px,2.4vw,36px);overflow:auto;font-size:clamp(12.5px,1.02vw,15px);line-height:1.75;color:var(--quiet);border-radius:inherit}
+.term code,.commands code{font:inherit}
+.term b{display:block;font-weight:400;color:var(--ink)}
+.term b i{font-style:normal;color:var(--signal)}
+.term u{text-decoration:none;color:var(--ink)}
+.term em{font-style:normal;color:var(--signal)}
+.term figcaption{margin-top:14px;font-size:var(--t-small);color:var(--quiet);max-width:46em}
+/* The whole text is always in place. Typing only uncovers it, so the box never changes size. */
+.typed .rest{opacity:0}
+.typed .caret{display:inline-block;width:0;height:1.05em;vertical-align:-.16em;box-shadow:.09em 0 0 .09em var(--signal)}
+.term.waiting .ln{opacity:0}
+.term.ran .ln{opacity:1;transition:opacity var(--d-move) ease calc(var(--i)*45ms)}
+/* Words beside the terminal light the part of the answer they talk about. */
+.term [data-tie]{transition:color var(--d-quick) ease,background-color var(--d-quick) ease;border-radius:3px;box-decoration-break:clone}
+.term [data-tie].shown,.term [data-tie].shown :is(u,em,span){color:var(--hot)}
+.term [data-tie].shown{background:color-mix(in srgb,var(--glow) 24%,transparent)}

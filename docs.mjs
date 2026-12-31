@@ -2,7 +2,18 @@ import {execFileSync} from "node:child_process";
 import {copyFileSync, existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync} from "node:fs";
 import {posix as path} from "node:path";
 import {Marked, Renderer} from "marked";
-import {brand, data, foot, head, icon, site, repo} from "./layout.mjs";
+import {heading} from "./design/components/article/heading.mjs";
+import {measure} from "./design/components/article/picture.mjs";
+import {highlight} from "./design/components/snippet/highlight.mjs";
+import {pair, snippet, twins} from "./design/components/snippet/snippet.mjs";
+import {table} from "./design/components/table/table.mjs";
+import {connected} from "./design/components/connected/connected.mjs";
+import {contents} from "./design/components/contents/contents.mjs";
+import {finder} from "./design/components/finder/finder.mjs";
+import {map as drawMap} from "./design/components/map/map.mjs";
+import {pager} from "./design/components/pager/pager.mjs";
+import {keepPlace, sidebar} from "./design/components/sidebar/sidebar.mjs";
+import {data, foot, head, header, icon, site, repo} from "./layout.mjs";
 
 // The map of the guides. AGENTS.md ("Guides have one shape") says when a row may be added.
 // A row is: group, section, id, title, source file, one plain line for the map. The id is the page's
@@ -513,66 +524,77 @@ function appended(id) {
   `- [${label}](${path.relative("website/guides", file)})${summary ? ". " + summary : ""}`).join("\n") + "\n";
 }
 
-// The chapter list beside every guide. Only the group you are in is open.
-function chapters(id, root) {
- const current = pages.find(page => page[1] === id)?.[0];
- let html = `<a class="all" href="${root}docs/" ${id === "" ? 'aria-current="page"' : ""}>All guides</a>`;
- for (const group of groups) {
-  if (hiddenGroups.has(group)) continue;
-  const rows = pages.filter(page => page[0] === group);
-  html += `<details ${group === current || (id === "" && group === "Start") ? "open" : ""}><summary>${group}</summary>` +
-   rows.map(([, slug, label, , section], i) => (section && section !== rows[i-1]?.[4] ? `<p>${section}</p>` : "") +
-    `<a href="${root}${route(slug)}" ${slug === id ? 'aria-current="page"' : ""}>${label}</a>`).join("") + `</details>`;
+const anchorOf = group => group.toLowerCase().replaceAll(" ", "-");
+
+// Everything the site knows about how the guides hang together, read once from the map above and from the guides themselves:
+// the groups with their sections and guides, and for each guide the others it is linked with and how often, in either direction.
+export function guideMap() {
+ const guides = new Map(pages.map(([group, id, title, source, section, summary]) => [id, {id, title, summary, group, section, source, links: new Map()}]));
+ const at = new Map([...guides.values()].map(guide => [guide.source, guide]));
+ for (const guide of guides.values()) for (const href of collectMarkdownLinks(readFileSync(guide.source, "utf8"))) {
+  if (!href || /^(#|https?:|mailto:|data:)/i.test(href)) continue;
+  const location = path.normalize(path.join(path.dirname(guide.source), href.replace(/^<|>$/g, "").split("#")[0]));
+  const other = at.get(location) ?? at.get(location + "/README.md");
+  if (!other || other === guide) continue;
+  guide.links.set(other.id, (guide.links.get(other.id) ?? 0) + 1);
+  other.links.set(guide.id, (other.links.get(guide.id) ?? 0) + 1);
  }
- return html;
+ return {guides, groups: groups.filter(name => !hiddenGroups.has(name)).map(name => {
+  const own = [...guides.values()].filter(guide => guide.group === name);
+  return {id: anchorOf(name), name, sections: [...new Set(own.map(guide => guide.section))].map(section => ({name: section, guides: own.filter(guide => guide.section === section)}))};
+ })};
+}
+// The guides a page is tied to most. A guide that everything links to says little, so its links count for less.
+const everywhere = new Set(["changes", "roadmap", "records"]);
+export function strongest(id, {guides}, most = 6) {
+ return [...guides.get(id).links].map(([other, count]) => [count / Math.sqrt(guides.get(other).links.size), guides.get(other)])
+  .filter(([, guide]) => !everywhere.has(guide.id) && guide.group !== "Engineering record")
+  .sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title)).slice(0, most).map(([, guide]) => guide);
 }
 
-function shell({title, description, root, id, trail, body, toc = [], side = "", jumps = "", name = "Guides", group = ""}) {
+// The list beside every guide. Only the group you are in is open.
+function chapters(id, root) {
+ const current = pages.find(page => page[1] === id)?.[0];
+ return sidebar(groups.filter(group => !hiddenGroups.has(group)).map(group => ({name: group, open: group === current || (id === "" && group === "Start"),
+  rows: pages.filter(page => page[0] === group).map(([, slug, label, , section]) => ({href: root + route(slug), label, section, here: slug === id}))})), {href: root + "docs/", here: id === ""});
+}
+
+function shell({title, description, root, id, body, toc = [], trail = [], source = "", after = "", wide = false, name = "Guides", group = ""}) {
  const url = site + route(id);
+ // The next guide is fetched while the pointer rests on its link. Only the guides: a game starts when somebody opens it.
+ const ahead = {prefetch: [{where: {and: [{href_matches: root + "docs/*"}, {not: {href_matches: "/*\\.md"}}]}, eagerness: "moderate"}]};
  // Each guide names its Markdown copy, and says what it is and where it sits.
- const extra = `<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">\n` + data([
+ const extra = `<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">\n<script type="speculationrules">${JSON.stringify(ahead)}</script>\n` + data([
   {"@type": "TechArticle", "@id": url + "#page", headline: name, description, url, inLanguage: "en", image: site + "media/share.jpg",
    isPartOf: {"@type": "WebSite", "@id": site + "#site", name: "RaySynapse", url: site}, about: {"@type": "SoftwareSourceCode", "@id": site + "#code", name: "RaySynapse"}},
-  {"@type": "BreadcrumbList", itemListElement: [["RaySynapse", site], ["Guides", site + "docs/"], ...(id ? [...(group ? [[group, site + "docs/#" + group.toLowerCase().replaceAll(" ", "-")]] : []), [name, url]] : [])]
+  {"@type": "BreadcrumbList", itemListElement: [["RaySynapse", site], ["Guides", site + "docs/"], ...(id ? [...(group ? [[group, site + "docs/#" + anchorOf(group)]] : []), [name, url]] : [])]
     .map(([label, item], i) => ({"@type": "ListItem", position: i + 1, name: label, item}))}]) + "\n";
+ const part = id === "api" || id.startsWith("api-") ? "docs/api/" : group === "Examples" ? "docs/examples/" : "docs/";
  return head(title, root, "docs", description, {path: route(id), article: true, extra}) + `
-<header class="bar"><button id="nav" aria-expanded="false" aria-label="Guides menu">${icon("menu")}</button>
-${brand(root)}<nav aria-label="Site"><a href="${root}docs/">Guides</a><a href="${root}docs/api/">API</a><a href="${root}docs/examples/">Examples</a></nav>
-<button id="search">${icon("search")}<span>Search</span><kbd>/</kbd></button>
-<a class="github" href="${repo}" aria-label="RaySynapse on GitHub">${icon("git")}<span>GitHub</span></a></header>
-<div class="layout"><nav id="chapters" aria-label="Guides">${chapters(id, root)}</nav>
-<main id="main">${trail ? `<p class="trail">${trail}</p>` : ""}
-<article>${body}</article>${jumps}</main>
-<aside>${toc.length ? "<p>On this page</p>" : ""}${toc.map(([a,t,d])=>`<a ${d===3?(id.startsWith("api-")?'class="sub type" ':'class="sub" '):""}href="#${a}">${t}</a>`).join("")}${side}</aside></div>
+${header(root, {guides: true, here: root + part})}
+<div class="layout"><nav id="chapters" aria-label="Guides">${chapters(id, root)}</nav>${keepPlace}
+<main id="main"${wide ? ' class="wide"' : ""}><div class="place">${trail.length ? `<nav class="trail" aria-label="Breadcrumb"><ol>${trail.map(step => `<li>${step}</li>`).join("")}</ol></nav>` : "<span></span>"}
+<div class="tools"><button type="button" id="copy-page">${icon("copy")}<span>Copy page</span></button><a href="index.md">Markdown</a>${source ? `<a href="${source}">Source ${icon("external")}</a>` : ""}<span class="unseen" role="status"></span></div></div>
+${contents(toc, {types: id.startsWith("api-")})}
+<article>${body}</article>
+${after}</main></div>
 ${foot(root)}
-<dialog id="finder" aria-label="Search the guides"><div>${icon("search")}<input type="search" aria-label="Search the guides" placeholder="Search pages and sections" autofocus><button aria-label="Close search">${icon("close")}</button></div><ul></ul></dialog>
+${finder(root)}
 <script type="module" src="${root}docs.mjs"></script></body></html>`;
 }
 
 // docs/ is the map: every guide in the sidebar, by group and section, with one plain line each.
-function map(output) {
+function map(output, known) {
  const root = "../";
- let body = `<h1>Guides</h1><p class="lede">Start with a game that runs. Then turn on what your scene needs.</p>`;
  let markdown = "# RaySynapse guides\n\nStart with a game that runs. Then turn on what your scene needs.\n";
- const toc = [];
- for (const group of groups) {
-  if (hiddenGroups.has(group)) continue;
-  const anchor = group.toLowerCase().replaceAll(" ", "-");
-  toc.push([anchor, group]);
-  body += `<h2 id="${anchor}">${group}</h2><div class="map">`;
-  markdown += `\n## ${group}\n`;
-  const rows = pages.filter(page => page[0] === group);
-  const sections = [...new Set(rows.map(page => page[4]))];
-  for (const section of sections) {
-   body += `<section>${section ? `<h3>${section}</h3>` : ""}<ul>` + rows.filter(page => page[4] === section).map(([, slug, label, , , summary]) =>
-    `<li><a href="${root}${route(slug)}">${label}</a>${summary ? `<span>${esc(summary)}</span>` : ""}</li>`).join("") + `</ul></section>`;
-   markdown += (section ? `\n### ${section}\n\n` : "\n") + rows.filter(page => page[4] === section).map(([, slug, label, , , summary]) =>
-    `- [${label}](${slug}/index.md)${summary ? ": " + summary : ""}`).join("\n") + "\n";
-  }
-  body += `</div>`;
+ for (const group of known.groups) {
+  markdown += `\n## ${group.name}\n`;
+  for (const section of group.sections)
+   markdown += (section.name ? `\n### ${section.name}\n\n` : "\n") + section.guides.map(guide => `- [${guide.title}](${guide.id}/index.md)${guide.summary ? ": " + guide.summary : ""}`).join("\n") + "\n";
  }
  mkdirSync(output + "/docs", {recursive: true});
- writeFileSync(output + "/docs/index.html", shell({title: "Guides. RaySynapse", root, id: "", toc, body,
+ writeFileSync(output + "/docs/index.html", shell({title: "Guides. RaySynapse", root, id: "", wide: true,
+  body: `<h1>Guides</h1><p class="lede">Start with a game that runs. Then turn on what your scene needs.</p>`, after: drawMap(known.groups, {root, escape: esc}),
   description: "Every RaySynapse guide: start a game, turn on features, look up the API and open the examples."}));
  writeFileSync(output + "/docs/index.md", markdown);
 }
@@ -588,7 +610,7 @@ export function docs(output) {
   ["examples/game/salute.png", "media/night-shift-salute.png"]
  ]);
  for (const [source, target] of gameFrames) copyFileSync(source, output + "/" + target);
- const index = [], records = [];
+ const index = [], records = [], known = guideMap();
  for (const [group,id,name,source,section] of pages) {
   const root = "../../";
   const relative = slug => root + route(slug);
@@ -614,12 +636,19 @@ export function docs(output) {
     copyFileSync(location, output + "/" + name);
     return root + name;
   };
+  // The page keeps the place of a picture before it arrives, so the text under it does not jump.
+  const sized = html => html.replace(/<img src="([^"]*)"/, (all, src) => {
+    const size = measure(output + "/" + src.replace(/^(?:\.\.\/)+/, ""));
+    return `<img loading="lazy"${size ? ` width="${size[0]}" height="${size[1]}"` : ""} src="${src}"`;
+  });
+  const api = id.startsWith("api-");
   const parser = new Marked();
   const toc = [], seen = new Set();
-  parser.use({renderer: {
+  // The lines at the top of an API page are written one below the other.
+  parser.use({breaks: api, renderer: {
     link(token) { return Renderer.prototype.link.call(this,{...token,href:local(token.href)}); },
     // The site asks no other server for anything, so a badge or a remote picture is left out.
-    image(token) { return /^https?:/.test(token.href) && !token.href.startsWith(site) ? "" : Renderer.prototype.image.call(this,{...token,href:picture(token.href)}).replace("<img ", '<img loading="lazy" '); },
+    image(token) { return /^https?:/.test(token.href) && !token.href.startsWith(site) ? "" : sized(Renderer.prototype.image.call(this,{...token,href:picture(token.href)})); },
     heading({tokens,depth}) {
       const title = this.parser.parseInline(tokens);
       const label = clean(title);
@@ -630,36 +659,55 @@ export function docs(output) {
       // An API page lists its types and a feature guide its tasks, so a reader can jump to one.
       if (depth===2 || (depth===3 && (id.startsWith("api-") || group === "Features"))) toc.push([anchor,esc(depth===3 ? label.split(" — ")[0] : label), depth]);
       if (depth<=3) (hidden && group !== "Recipes" ? records : index).push([name,label,route(id)+"#"+anchor]);
-      return `<h${depth} id="${anchor}">${title}<a class="hash" aria-label="Link to this section" href="#${anchor}">#</a></h${depth}>`;
+      // On an API page the type stands out from what it is for.
+      return heading(depth, anchor, api && depth === 3 ? title.replace(/ — ([^]*)$/, ' <span class="says">— $1</span>') : title, label);
     },
-    table(token) {return '<div class="table">'+Renderer.prototype.table.call(this,token)+'</div>';},
-    code(token) {return `<div class="snippet"><button aria-label="Copy code">${icon("copy")}</button>${Renderer.prototype.code.call(this,token)}</div>`;}
+    // An API page is lists of declarations. Each one is code first, then its explanation.
+    list(token) {
+      if (!api || !token.items.every(item => item.tokens[0]?.tokens?.[0]?.type === "codespan")) return Renderer.prototype.list.call(this, token);
+      return `<ul class="members">` + token.items.map(item => {
+        const inline = item.tokens[0].tokens, at = inline.findIndex(part => part.type === "text" && part.raw.includes(" — "));
+        const show = parts => this.parser.parseInline(parts).replace(/<code>([^<]*)<\/code>/g, (all, code) => `<code class="code">${highlight(clean(code), "cpp")}</code>`);
+        if (at < 0) return `<li>${show(inline)}${this.parser.parse(item.tokens.slice(1))}</li>`;
+        const [before, ...after] = inline[at].raw.split(" — "), text = raw => ({type: "text", raw, text: raw, escaped: false});
+        return `<li>${show([...inline.slice(0, at), text(before)])} <span class="says">${this.parser.parseInline([text(after.join(" — ")), ...inline.slice(at + 1)])}</span>${this.parser.parse(item.tokens.slice(1))}</li>`;
+      }).join("") + "</ul>";
+    },
+    table(token) { return table(Renderer.prototype.table.call(this, token)); },
+    // A browser may break a line after any hyphen. A short option or file name stays in one piece.
+    codespan(token) { const html = Renderer.prototype.codespan.call(this, token); return !api && token.text.length < 29 && token.text.includes("-") ? html.replace("<code>", '<code class="whole">') : html; },
+    code(token) { return token.twins ? twins(token.twins) : snippet(token.text, token.lang); }
   }});
   const rawMarkdown = readFileSync(source,"utf8") + appended(id);
   const summary = pages.find(page => page[1] === id)[5];
   // A feature guide opens with what the player gets, in the words of the map.
   // A line that only names an old address keeps the address and takes no room.
+  parser.use({hooks: {processAllTokens: pair}});
   const body = parser.parse(rawMarkdown).replace(/<p>((?:\s|<a [^>]*><\/a>)*)<\/p>\n?/g, (all, anchors) => anchors.trim())
    .replace("</h1>", () => "</h1>" + (group === "Features" && summary ? `<p class="lede">${esc(summary)}</p>` : ""));
   const at = visible.findIndex(page => page[1] === id);
-  const jump = (other,dir) => other ? `<a href="${relative(other[1])}"><small>${dir}</small>${other[2]}</a>` : '<span></span>';
-  const anchor = group.toLowerCase().replaceAll(" ", "-");
+  const step = other => other && {href: relative(other[1]), label: other[2]};
+  const near = id === "api" || api ? [] : strongest(id, known).map(guide => ({href: relative(guide.id), title: guide.title, summary: guide.summary}));
   const html = shell({title: name + ". RaySynapse guides", root, id, toc, body, name, group: hidden ? "" : group,
    // The line from the map, or else the page's own first sentence, kept short enough for a search result.
    description: summary || firstSummaryLine(rawMarkdown, "RaySynapse guide: " + name + ".").replace(/[`*_]/g, "").replace(/^(.{0,150})\s.*$/s, (all, start) => all.length > 158 ? start + "…" : all),
-   trail: hidden ? `<a href="${root}docs/${group === "Recipes" ? "recipes" : "records"}/">${group}</a>`
-     : `<a href="${root}docs/#${anchor}">${group}</a>${section ? " / " + section : ""}`,
-   side: `<a class="source" href="${repo}/blob/${rev}/${source}">Source of this page ${icon("external")}</a>`,
-   jumps: at < 0 ? "" : `<div class="jumps">${jump(visible[at-1],"Previous")}${jump(visible[at+1],"Next")}</div>`});
+   trail: [`<a href="${root}docs/">Guides</a>`, hidden ? `<a href="${root}docs/${group === "Recipes" ? "recipes" : "records"}/">${group}</a>` : `<a href="${root}docs/#${anchorOf(group)}">${group}</a>`, ...(section ? [section] : [])],
+   source: `${repo}/blob/${rev}/${source}`,
+   after: connected(near, {escape: esc}) + (at < 0 ? "" : pager(step(visible[at-1]), step(visible[at+1])))});
   mkdirSync(output+"/"+route(id),{recursive:true});
   writeFileSync(output+"/"+route(id)+"index.html",html);
   // Plain Markdown copy beside every HTML guide with rewritten links that resolve in the built site (I8).
   const rewrittenMd = rewriteMarkdownLinks(rawMarkdown, makeMarkdownHrefRewriter(source, root, gameFrames, rev));
   writeFileSync(output+"/"+route(id)+"index.md", rewrittenMd);
  }
- map(output);
- // Guides come first in a search. Logs and plans follow.
- writeFileSync(output+"/search.json", JSON.stringify([...index, ...records]));
+ map(output, known);
+ // Guides come first in a search. Logs and plans follow. The first row of a page also says where the page stands.
+ const named = new Set();
+ const rows = [...index, ...records].map(row => {
+  const id = row[2].split("/")[1], guide = known.guides.get(id);
+  return named.has(id) || !named.add(id) || !guide ? row : [...row, guide.section ? `${guide.group}, ${guide.section}` : guide.group];
+ });
+ writeFileSync(output+"/search.json", JSON.stringify(rows));
  writeLlmsArtifacts(output, gameFrames, rev);
  console.log("Generated",pages.length,"guides and",index.length + records.length,"search results");
 }

@@ -1,0 +1,9 @@
+.copy{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:36px;padding:0 12px;font-size:13.5px;font-weight:560;color:var(--quiet);border:1px solid transparent;border-radius:var(--bend-control);background:inherit;
+  transition:transform var(--d-press) var(--ease-out),color var(--d-quick) ease,background-color var(--d-quick) ease}
+.copy svg{width:15px;height:15px;transition:transform var(--d-move) var(--ease-out),opacity var(--d-quick) ease}
+.copy svg+svg{margin-left:-23px;opacity:0;transform:scale(.6);color:var(--signal)}
+.copy.done{color:var(--ink)}
+.copy.done svg{opacity:0;transform:scale(.6)}.copy.done svg+svg{opacity:1;transform:none}
+.copy:active{transform:scale(.96)}
+@media(hover:hover) and (pointer:fine){.copy:hover{color:var(--ink);background:var(--lifted)}}
+@media(pointer:coarse){.copy{min-height:44px}}

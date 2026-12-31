@@ -1,0 +1,44 @@
+/* The reel and the live flight open over the page. */
+.close{z-index:var(--z-over)}
+#film{width:min(1200px,94vw);max-width:100%;max-height:96svh;background:#000;overflow:hidden}
+#film video{width:100%;max-height:95svh}
+#film .close{position:absolute;right:14px;top:14px}
+#flight{width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;background:#000 center/cover}
+/* The film moves under these panels and covers the page. A blur would be drawn again for every frame. */
+#flight::backdrop{backdrop-filter:none}
+body:has(#flight[open])>:not(#flight){visibility:hidden;transition:visibility 0s .3s}
+#flight canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;animation:arrive .5s both}
+@keyframes arrive{from{opacity:0}}
+.flight-head,.hud,#status,.touch{position:absolute;left:4%;right:4%}
+.flight-head{top:max(env(safe-area-inset-top),22px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.flight-id,.bar,.hints,#status{background:color-mix(in srgb,var(--ground) 80%,transparent);border:1px solid var(--line);border-radius:var(--bend-box)}
+.flight-id{display:flex;align-items:center;gap:12px;padding:10px 16px;font-size:15px}
+.flight-id strong{font-weight:560}
+.flight-id span{display:flex;align-items:center;gap:8px;color:var(--quiet);font-size:13px}
+/* A lit dot: this picture is drawn now. */
+.flight-id span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal);box-shadow:0 0 10px var(--glow)}
+.flight-head button{pointer-events:all}
+.hud{margin:auto;bottom:max(26px,env(safe-area-inset-bottom));width:min(660px,92%)}
+.hints{width:fit-content;font-size:13px;margin:0 auto 10px;padding:6px 14px;text-align:center;color:var(--quiet)}
+.hints a{color:var(--signal);margin-left:10px;text-decoration:underline;text-underline-offset:.3em}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.bar .circle{border-color:transparent;background:none}
+.track{position:relative;display:flex;flex:1;min-width:42px;height:44px;align-items:center}
+.track input{width:100%;margin:0;cursor:pointer;accent-color:var(--signal)}
+#moment{position:absolute;bottom:-9px;left:var(--cue);transform:translateX(-50%);height:24px;width:32px}
+#moment:before{content:"";position:absolute;background:var(--signal);width:6px;height:6px;border-radius:50%;top:4px;left:13px;box-shadow:0 0 8px var(--glow)}
+#moment span{position:absolute;left:50%;bottom:44px;background:var(--raised);padding:6px 12px;border:1px solid var(--line);border-radius:var(--bend-control);font-size:12.5px;white-space:nowrap;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity var(--d-quick) ease}
+#moment:focus-visible span{opacity:1}
+#pause:not(.paused) svg+svg,#pause.paused svg:first-child{display:none}
+#flight:is(.immersive,.idle) :is(.hud,.flight-head,.touch){opacity:0;pointer-events:none}
+#flight:is(.immersive,.idle) button{pointer-events:none}
+#flight:is(.immersive,.idle) canvas{cursor:none}
+.hud,.flight-head,.touch{transition:opacity .28s ease}
+#status{top:44%;font-variant-numeric:tabular-nums;text-align:center;max-width:440px;margin:auto;padding:22px;font-size:16px}
+#status:empty{display:none}
+#status button{margin:16px auto 0;display:flex}
+.touch{top:45%;display:flex;justify-content:space-between;pointer-events:none}
+.touch button{pointer-events:auto;background:color-mix(in srgb,var(--ground) 80%,transparent);border:1px solid var(--line);border-radius:50%;width:58px;height:58px;touch-action:none;font-size:24px}
+@media(hover:hover) and (pointer:fine){#moment:hover span{opacity:1}.bar .circle:hover{background:var(--lifted)}}
+@media(max-width:560px){.bar{gap:0;padding:6px}.bar .btn{font-size:13px;padding:0 12px}.hints{font-size:12px}.flight-id span{font-size:12px}#full{display:none}}
+@media(max-height:500px){.flight-head{top:10px}.hud{bottom:8px}.hints{display:none}}

@@ -1,0 +1,8 @@
+/* The light switch. The page changes from paper to black in a circle that opens from the switch. */
+.theme svg{grid-area:1/1;transition:transform var(--d-move) var(--ease-out),opacity var(--d-quick) ease}
+.theme{display:inline-grid;place-items:center;border-color:transparent}
+.theme[aria-pressed=true] svg:first-child,.theme[aria-pressed=false] svg:nth-child(2){opacity:0;transform:rotate(-40deg) scale(.7)}
+.switching::view-transition-old(root){animation:none}
+.switching::view-transition-new(root){animation:open-light .42s var(--ease-out);mix-blend-mode:normal}
+.switching{--from:50% 0}
+@keyframes open-light{from{clip-path:circle(0 at var(--from))}to{clip-path:circle(150% at var(--from))}}

@@ -1,0 +1,72 @@
+/* A guide is read for minutes, so the column stays narrow and the lines stay open.
+   Headings step from light and wide to heavy and narrow: their level shows before their size does. */
+article{max-width:700px;line-height:1.7;overflow-wrap:anywhere}
+article>:first-child{margin-top:0}
+article h1{font-size:var(--t-h1);font-weight:330;font-stretch:112%;letter-spacing:-.04em;line-height:1.04;text-wrap:balance;margin:0 0 22px}
+.heading{text-wrap:balance;letter-spacing:-.02em;line-height:1.18}
+.heading>*{display:inline}
+.heading.d2{font-size:var(--t-h2);margin:64px 0 14px}
+.heading.d3{font-size:var(--t-h3);margin:42px 0 10px}
+.heading.d4{font-size:var(--t-h4);margin:30px 0 8px}
+.heading.d2+.heading.d3{margin-top:26px}
+article h2{font-size:inherit;font-weight:430;font-stretch:106%;letter-spacing:-.028em}
+article h3{font-size:inherit;font-weight:560;font-stretch:99%}
+article :is(h4,h5,h6){font-size:inherit;font-weight:640;font-stretch:96%;letter-spacing:-.012em}
+article :is(.lede,.lead){font-size:var(--t-lead);line-height:1.5;color:var(--quiet);max-width:34em;margin:-6px 0 30px;text-wrap:pretty}
+article :is(p,ul,ol){margin:17px 0;text-wrap:pretty}
+article strong{font-weight:620}
+article hr{border:0;border-top:1px solid var(--line);margin:52px 0}
+
+/* A link in a sentence is always underlined. The line carries the light, the words stay ink. */
+article :is(p,li,td,dd,blockquote) a:not([class]),article .heading :is(h2,h3,h4) a{text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:1.5px;text-underline-offset:.24em;text-decoration-skip-ink:auto;transition:color var(--d-quick) ease}
+article a:not([class]) code{text-decoration:inherit}
+
+/* The sign beside a heading. It copies the address and is still a link to the place. */
+.hash{display:inline-block;margin-left:.18em;padding:0 .26em;font:.76em/1 var(--mono);color:var(--quiet);opacity:0;border-radius:var(--bend-chip);transition:opacity var(--d-quick) ease,color var(--d-quick) ease}
+.hash:is(:focus-visible,.done){opacity:1}
+.hash.done{color:var(--signal)}
+.hash.done:after{content:" copied";font:500 13px/1 var(--sans);letter-spacing:0}
+@media(hover:none){.hash{opacity:.75}}
+/* You came here by its address: one cell beside the heading has fired. It stays, and nothing blinks. */
+.heading:has(:target),a:target+.heading{position:relative}
+.heading:has(:target):before,a:target+.heading:before{content:"";position:absolute;left:-16px;top:.46em;width:7px;height:7px;border-radius:var(--bend-round);background:var(--signal)}
+
+article :is(ul,ol){padding-left:24px}
+article li{margin:8px 0;padding-left:3px}
+article li>:is(ul,ol){margin:6px 0}
+article li>p{margin:8px 0}
+article ul{list-style:none}
+article ul>li{position:relative}
+/* A list hangs from small resting cells. */
+article ul>li:before{content:"";position:absolute;left:-17px;top:.69em;width:5px;height:5px;border-radius:var(--bend-round);background:var(--quiet)}
+article ul ul>li:before{background:none;border:1.5px solid var(--quiet)}
+article ol>li::marker{color:var(--quiet);font-variant-numeric:tabular-nums}
+article li:has(>input[type=checkbox]):before{content:none}
+
+article img{height:auto;margin:26px 0;border:1px solid var(--line);border-radius:var(--bend-box);background:var(--raised)}
+article td img{margin:0;border-radius:var(--bend-chip)}
+
+:is(article,.finder) :not(pre)>code{font-size:.83em;padding:.16em .4em;background:var(--raised);border:1px solid var(--line);border-radius:var(--bend-chip)}
+article :is(h1,h2,h3,h4) code{font-size:.86em;font-weight:inherit;background:none;border:0;padding:0;letter-spacing:-.03em}
+article .whole{white-space:nowrap}
+article kbd{font-size:.8em;white-space:nowrap}
+
+/* The guides quote what a program says, such as an error. It stands apart like a message on a screen. */
+article blockquote{margin:22px 0;padding:14px 20px;border:1px solid var(--line);border-left:3px solid var(--edge);border-radius:var(--bend-chip);background:var(--raised);font-size:15.5px;line-height:1.6}
+article blockquote p{margin:0}article blockquote p+p{margin-top:10px}
+
+/* Types and their members in the API reference. The declaration leads and the explanation hangs below it. */
+.members.members{padding:0;margin:14px 0 26px;border-top:1px solid var(--line);font-size:15px;line-height:1.55}
+.members>li{margin:0;padding:11px 0 12px;border-bottom:1px solid var(--line);color:var(--quiet)}
+.members>li:before{content:none}
+.members .code{font-size:13.5px;line-height:1.6;color:var(--ink)}
+.members .code:not(pre>*){background:none;border:0;padding:0}
+.members .says{display:block;margin-top:3px;max-width:62ch}
+.heading .says{font-weight:400;font-stretch:100%;font-size:.76em;letter-spacing:-.005em;color:var(--quiet)}
+@media(hover:hover) and (pointer:fine){.heading:hover .hash{opacity:1}article a:not([class]):hover{color:var(--signal)}.hash:hover{color:var(--ink)}}
+@media(max-width:720px){
+  article{line-height:1.66}
+  .heading.d2{margin-top:52px}
+  .heading:has(:target):before,a:target+.heading:before{left:-13px;width:6px;height:6px}
+}
+@media print{.hash{display:none}article{max-width:none}}
