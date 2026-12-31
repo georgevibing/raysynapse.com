@@ -1,0 +1,17 @@
+name: Suggest an improvement
+description: Something on the site could be clearer, faster or easier to reach.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      description: Name the page, and say where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would have helped?
+    validations:
+      required: true

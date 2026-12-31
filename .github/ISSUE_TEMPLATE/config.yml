@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A question or a bug in the renderer, a game or a package
+    url: https://github.com/georgevibing/raysynapse/issues/new/choose
+    about: RaySynapse itself lives in its own repository.
+  - name: Find a guide
+    url: https://raysynapse.com/docs/
+    about: Search the guides, the API reference and the examples.
+  - name: Report a vulnerability privately
+    url: https://github.com/georgevibing/raysynapse.com/security/advisories/new
+    about: Share sensitive details with the maintainers through GitHub.
